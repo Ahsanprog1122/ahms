@@ -1,89 +1,217 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Sign In &mdash; AHMS Terminal{% endblock %}
+{% block title %}Sign In &mdash; WealthWatch Terminal{% endblock %}
 
-{% block content %}
-<div class="min-h-[70vh] flex items-center justify-center py-10 px-4">
-    <div class="w-full max-w-md space-y-6">
-        <!-- Brand Header -->
-        <div class="text-center space-y-2">
-            <h1 class="text-2xl font-black tracking-tight text-white">Sign In to AHMS</h1>
-            <p class="text-xs text-slate-400">Institutional asset surveillance & health terminal</p>
-        </div>
+{% block shell %}
+<div class="min-h-screen bg-[#EEF1F7] dark:bg-navy-950 flex items-center justify-center p-4 sm:p-6 transition-colors duration-300">
+    <div class="w-full max-w-[1200px] bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xl overflow-hidden">
 
-        <!-- Form Card -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-xl relative overflow-hidden">
-            <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 via-emerald-500 to-cyan-500"></div>
+        <!-- Mobile: Stacked layout, Desktop: Grid layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12">
 
-            {% if form.non_field_errors %}
-                <div class="p-3 mb-5 rounded-lg text-xs font-mono bg-rose-950/50 border border-rose-900/80 text-rose-300">
-                    {% for error in form.non_field_errors %}
-                        {{ error }}
-                    {% endfor %}
-                </div>
-            {% endif %}
+            <!-- Left Form Pane -->
+            <div class="lg:col-span-6 bg-gradient-to-br from-[#F6F8FC] to-[#E8F0FA] dark:from-slate-900 dark:to-slate-950 flex flex-col justify-between p-6 sm:p-8 md:p-10">
 
-            <form method="post" class="space-y-4">
-                {% csrf_token %}
-                <div>
-                    <label for="id_username" class="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-1.5 font-semibold">
-                        Account Identifier / Username
-                    </label>
-                    <div class="relative">
-                        <input
-                            type="text"
-                            name="username"
-                            id="id_username"
-                            required
-                            autofocus
-                            placeholder="Enter username"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-mono transition"
-                        >
-                    </div>
-                </div>
+                <!-- Top Row: Brand + Theme Toggle -->
+                <div class="flex items-center justify-between gap-4">
+                    <a href="{% url 'root' %}" class="flex items-center gap-2.5 cursor-pointer">
+                        <img src="{% static 'images/wealthwatch_logo.svg' %}" alt="WealthWatch logo"
+                             class="w-9 h-9 sm:w-10 sm:h-10 object-contain rounded-xl bg-white dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700 shadow">
+                        <div class="flex flex-col">
+                            <span class="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">WealthWatch</span>
+                            <span class="text-[9px] sm:text-[10px] font-mono uppercase tracking-widest text-gold-600 dark:text-gold-400 font-semibold mt-0.5">Terminal</span>
+                        </div>
+                    </a>
 
-                <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label for="id_password" class="block text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold">
-                            Security Key / Password
-                        </label>
-                        <a href="{% url 'password_reset' %}" class="text-[11px] font-mono text-indigo-400 hover:text-indigo-300">
-                            Forgot?
-                        </a>
-                    </div>
-                    <div class="relative">
-                        <input
-                            type="password"
-                            name="password"
-                            id="id_password"
-                            required
-                            placeholder="••••••••••••"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-mono transition"
-                        >
-                    </div>
-                </div>
-
-                <div class="pt-2">
-                    <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl text-xs font-mono uppercase tracking-wider shadow-lg shadow-emerald-500/10 transition transform active:scale-[0.99] flex items-center justify-center gap-2">
-                        <span>Authenticate & Enter</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    <button type="button" onclick="toggleTheme()"
+                            class="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all duration-200 cursor-pointer"
+                            aria-label="Toggle dark or light mode" title="Switch Dark / Light mode">
+                        <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:inline text-gold-400"></i>
                     </button>
                 </div>
-            </form>
 
-            <div class="mt-6 pt-6 border-t border-slate-800/80 text-center">
-                <p class="text-xs text-slate-400">
-                    New to the platform?
-                    <a href="{% url 'signup' %}" class="text-emerald-400 font-semibold hover:underline ml-1">
-                        Open Account (PKR Base)
-                    </a>
-                </p>
+                <!-- Centered Auth Form -->
+                <div class="w-full max-w-sm mx-auto py-8 space-y-6">
+                    <div class="text-center space-y-3">
+                        <div class="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 shadow-lg">
+                            <i data-lucide="user-round" class="w-6 h-6 sm:w-7 sm:h-7 text-slate-700 dark:text-slate-200"></i>
+                        </div>
+                        <h1 class="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-white leading-none">Welcome back!</h1>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                            Sign in to continue monitoring your portfolio health
+                        </p>
+                    </div>
+
+                    {% if form.non_field_errors %}
+                        <div class="p-4 rounded-xl text-sm font-medium bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-200 flex items-start gap-3">
+                            <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5"></i>
+                            <div>
+                                {% for error in form.non_field_errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <form method="post" class="space-y-5">
+                        {% csrf_token %}
+
+                        <div class="relative">
+                            <label for="id_username" class="absolute left-4 top-4 text-xs font-medium text-slate-500 dark:text-slate-400 transition-all duration-200 pointer-events-none">
+                                Username
+                            </label>
+                            <input
+                                type="text"
+                                name="username"
+                                id="id_username"
+                                required
+                                autofocus
+                                placeholder=" "
+                                class="w-full pt-5 pb-3 pl-4 pr-4 bg-white dark:bg-navy-950 border border-slate-300 dark:border-slate-600 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-600/30 dark:focus:ring-brand-500/30 focus:border-transparent transition-all duration-200"
+                            >
+                        </div>
+
+                        <div class="relative">
+                            <label for="id_password" class="absolute left-4 top-4 text-xs font-medium text-slate-500 dark:text-slate-400 transition-all duration-200 pointer-events-none">
+                                Password
+                            </label>
+                            <div class="relative">
+                                <input
+                                    type="password"
+                                    name="password"
+                                    id="id_password"
+                                    required
+                                    placeholder=" "
+                                    class="w-full pt-5 pb-3 pl-4 pr-12 bg-white dark:bg-navy-950 border border-slate-300 dark:border-slate-600 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-600/30 dark:focus:ring-brand-500/30 focus:border-transparent transition-all duration-200"
+                                >
+                                <button type="button" onclick="togglePassword('id_password')"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors duration-200 cursor-pointer"
+                                        aria-label="Toggle password visibility">
+                                    <i data-lucide="eye" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                            <a href="{% url 'password_reset' %}" class="absolute right-0 top-5 text-xs font-medium text-brand-600 dark:text-brand-400 hover:underline transition-colors duration-200">
+                                Forgot password?
+                            </a>
+                        </div>
+
+                        <button type="submit"
+                                class="w-full bg-navy-900 dark:bg-brand-600 hover:bg-navy-950 dark:hover:bg-brand-700 text-white font-semibold py-3.5 px-4 rounded-xl text-sm shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer">
+                            <span class="tracking-wide">Sign in to Terminal</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+
+                        <div class="relative my-4">
+                            <div class="absolute inset-0 flex items-center">
+                                <div class="w-full border-t border-slate-300 dark:border-slate-600"></div>
+                            </div>
+                            <div class="relative flex items-center justify-center">
+                                <span class="bg-white dark:bg-slate-900 px-4 text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">or continue with</span>
+                            </div>
+                        </div>
+
+                        <a href="{% url 'google_login' %}"
+                           class="w-full flex items-center justify-center gap-3 px-4 py-3.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer group">
+                            <svg class="w-5 h-5" viewBox="0 0 533.5 544.3" xmlns="http://www.w3.org/2000/svg">
+                                <path fill="#4285F4" d="M533.25 278.57c0-18.5-1.58-36.15-4.65-53.29H272v100.37h148.12c-6.42 35.25-25.58 64.9-54.36 84.87v69.7h88.92c51.89-47.52 82.68-117.7 82.68-201.51z"/>
+                                <path fill="#34A853" d="M272 544.3c73.61 0 135.47-24.54 180.34-66.18l-88.92-69.7c-24.62 16.48-55.68 26.23-91.42 26.23-69.87 0-128.83-46.33-149.15-109.55H27.03v134.18h123.18c3.78 24.54 14.82 47.13 32.53 64.44L272 544.3z"/>
+                                <path fill="#FBBC05" d="M122.15 320.47c-10.58-31.53-10.58-65.76 0-97.29v-69.7H27.03C9.95 227.57 0 307.96 0 381.42c0 74.46 9.95 153.85 27.07 153.85v-69.7h95.08l4.08-34.98z"/>
+                                <path fill="#EA4335" d="M272 107.84c40.18-5.82 82.52 14.13 113.47 44.92l88.92-69.7C404.02 38.02 337.58-11.32 272 14.18c-82.68 0-155.33 52.85-185.82 128.43l-95.08 69.7C113.77 175.45 155.6 278.72 272 278.57z"/>
+                            </svg>
+                            <span>Sign in with Google</span>
+                        </a>
+
+                        <p class="text-center text-xs text-slate-400 dark:text-slate-500">
+                            Encrypted session &bull; Multi-tenant isolated &bull; Strict Decimal precision
+                        </p>
+                    </form>
+
+                    <div class="relative my-4">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-slate-300 dark:border-slate-600"></div>
+                        </div>
+                        <div class="relative flex items-center justify-center">
+                            <span class="bg-white dark:bg-slate-900 px-3 text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase">PKR Portfolio Surveillance</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Row -->
+                <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-4">
+                    <span class="hidden sm:inline">&copy; 2026 WealthWatch</span>
+                    <span class="inline-flex items-center gap-1.5 font-mono font-medium text-slate-600 dark:text-slate-300">
+                        <i data-lucide="globe" class="w-3 h-3 text-slate-400"></i>
+                        PKR BASE
+                    </span>
+                </div>
+            </div>
+
+            <!-- Right Visual Showcase Pane (hidden on mobile) -->
+            <div class="hidden lg:flex lg:col-span-6 bg-gradient-to-br from-[#EEF4FF] via-[#6B93FF] to-[#2B58F5] dark:from-slate-900 dark:via-brand-900 dark:to-navy-950">
+                <div class="w-full p-6 sm:p-8 md:p-10 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute inset-0 opacity-10 pointer-events-none"></div>
+
+                    <div class="relative z-10 space-y-5">
+                        <h2 class="text-2xl sm:text-3xl md:text-[28px] font-bold tracking-tight text-white leading-tight">
+                            Measure, Protect &amp; Optimize Asset Health
+                        </h2>
+                        <p class="text-sm text-white/90 leading-relaxed">
+                            Track equities, bullion, real estate, and fixed income in one intelligent terminal built for disciplined capital preservation.
+                        </p>
+                    </div>
+
+                    <div class="relative z-10 space-y-4 mt-10">
+                        <div class="rounded-xl bg-white/20 dark:bg-white/10 backdrop-blur-sm border border-white/30 dark:border-white/15 p-4 flex items-center justify-between text-white">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2.5 h-2.5 rounded-full bg-white shadow"></span>
+                                <div>
+                                    <p class="text-sm font-semibold">Evaluate HHI concentration &amp; liquidity runway</p>
+                                    <p class="text-xs text-white/80 font-mono">6-Indicator Quantitative Scoring Engine</p>
+                                </div>
+                            </div>
+                            <span class="inline-flex items-center gap-1 text-xs font-mono font-semibold">
+                                Active <span class="w-2 h-2 rounded-full bg-amber-300"></span>
+                            </span>
+                        </div>
+
+                        <div class="rounded-xl bg-white/15 dark:bg-white/5 backdrop-blur-sm border border-white/25 dark:border-white/10 p-4 flex items-center justify-between text-white/95">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2.5 h-2.5 rounded-full bg-white/80"></span>
+                                <div>
+                                    <p class="text-sm font-medium">Append-only valuation timeline &amp; 90-day alerts</p>
+                                    <p class="text-xs text-white/80 font-mono">Automated Stale Asset Surveillance</p>
+                                </div>
+                            </div>
+                            <span class="inline-flex items-center gap-1 text-xs font-mono font-semibold">
+                                Verified <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            </span>
+                        </div>
+
+                        <div class="rounded-xl bg-white/10 dark:bg-white/5 backdrop-blur-sm border border-white/20 dark:border-white/10 p-4 flex items-center justify-between text-white/90">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2.5 h-2.5 rounded-full bg-white/60"></span>
+                                <div>
+                                    <p class="text-sm font-medium">Multi-tenant PKR portfolio isolation</p>
+                                    <p class="text-xs text-white/80 font-mono">Zero Tracking &bull; Strict Decimal Math</p>
+                                </div>
+                            </div>
+                            <span class="inline-flex items-center gap-1 text-xs font-mono font-semibold">
+                                Ready <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-
-        <div class="text-center text-[11px] text-slate-400 font-mono">
-            Encrypted Session &bull; Multi-Tenant Isolated &bull; Strict Decimal Precision
-        </div>
     </div>
-</div>
-{% endblock %}
+
+    <script>
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+    </script>
+    {% endblock %}
