@@ -1,68 +1,78 @@
 {% extends "base.html" %}
 
-{% block title %}Settings - AHMS{% endblock %}
+{% block title %}Settings &mdash; WealthWatch{% endblock %}
+{% block page_label %}Settings{% endblock %}
 
 {% block content %}
 <div class="space-y-6">
     <!-- Header -->
-    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-        <h1 class="text-2xl font-bold text-slate-900">Portfolio & Account Settings</h1>
-        <p class="text-sm text-slate-500">Configure health score indicator weights, targets, privacy controls, and data exports</p>
+    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-card">
+        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">Portfolio &amp; Account Settings</h1>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Configure health score indicator weights, targets, privacy controls, and data exports</p>
     </div>
 
     <!-- Health Score Weights Configuration Form -->
-    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-        <h2 class="text-base font-bold text-slate-900 mb-2">Health Score Weights (Must sum to 100%)</h2>
-        <p class="text-xs text-slate-500 mb-6">Customize weights according to your personal financial objectives.</p>
+    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-card">
+        <h2 class="text-base font-bold text-slate-900 dark:text-white mb-1">Health Score Weights (Must sum to 100%)</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-6">Customize weights according to your personal financial objectives.</p>
 
-        <form method="post" class="space-y-4">
+        <form method="post" class="space-y-5 ww-form">
             {% csrf_token %}
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Profitability Weight (%)</label>
-                    <input type="number" step="1" name="weight_profitability" value="25" class="w-full px-3 py-2 border rounded-lg text-sm border-slate-300">
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Profitability Weight (%)</label>
+                    <input type="number" step="1" name="weight_profitability" value="25">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Diversification Weight (%)</label>
-                    <input type="number" step="1" name="weight_diversification" value="20" class="w-full px-3 py-2 border rounded-lg text-sm border-slate-300">
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Diversification Weight (%)</label>
+                    <input type="number" step="1" name="weight_diversification" value="20">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Liquidity Weight (%)</label>
-                    <input type="number" step="1" name="weight_liquidity" value="15" class="w-full px-3 py-2 border rounded-lg text-sm border-slate-300">
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Liquidity Weight (%)</label>
+                    <input type="number" step="1" name="weight_liquidity" value="15">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Risk Exposure Weight (%)</label>
-                    <input type="number" step="1" name="weight_risk" value="15" class="w-full px-3 py-2 border rounded-lg text-sm border-slate-300">
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Risk Exposure Weight (%)</label>
+                    <input type="number" step="1" name="weight_risk" value="15">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Growth Weight (%)</label>
-                    <input type="number" step="1" name="weight_growth" value="15" class="w-full px-3 py-2 border rounded-lg text-sm border-slate-300">
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Growth Weight (%)</label>
+                    <input type="number" step="1" name="weight_growth" value="15">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Income Yield Weight (%)</label>
-                    <input type="number" step="1" name="weight_income" value="10" class="w-full px-3 py-2 border rounded-lg text-sm border-slate-300">
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Income Yield Weight (%)</label>
+                    <input type="number" step="1" name="weight_income" value="10">
                 </div>
             </div>
 
-            <div class="pt-4 flex justify-end">
-                <button type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-5 py-2 rounded-lg text-sm shadow">
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+                <button type="button" class="bg-navy-900 dark:bg-brand-600 hover:bg-navy-950 dark:hover:bg-brand-700 text-white font-semibold px-5 py-2.5 rounded-xl text-xs shadow-xs transition cursor-pointer">
                     Save Scoring Model
                 </button>
             </div>
         </form>
     </div>
 
-    <!-- Data Privacy & Account Deletion Controls (Section 10 of Proposal) -->
-    <div class="bg-white p-6 rounded-xl border border-red-200 shadow-sm">
-        <h2 class="text-base font-bold text-red-900 mb-1">Data Privacy & Account Controls</h2>
-        <p class="text-xs text-slate-500 mb-4">Export all your data or permanently delete your account and all associated portfolios.</p>
+    <!-- Data Privacy & Account Deletion Controls -->
+    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-rose-200 dark:border-rose-900/70 shadow-card">
+        <div class="flex items-start gap-3 mb-4">
+            <div class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                <i data-lucide="shield-alert" class="w-4 h-4"></i>
+            </div>
+            <div>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">Data Privacy &amp; Account Controls</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Export all your data or permanently delete your account and all associated portfolios.</p>
+            </div>
+        </div>
 
-        <div class="flex flex-col sm:flex-row gap-4 pt-2">
-            <button class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-4 py-2.5 rounded-lg border border-slate-300 transition">
-                Export All My Data (JSON / CSV)
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button type="button" class="inline-flex items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Export All My Data (JSON / CSV)</span>
             </button>
-            <button class="bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold px-4 py-2.5 rounded-lg border border-red-300 transition">
-                Permanently Delete Account
+            <button type="button" class="inline-flex items-center justify-center gap-2 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 text-xs font-semibold px-4 py-2.5 rounded-xl border border-rose-200 dark:border-rose-800 transition cursor-pointer">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>Permanently Delete Account</span>
             </button>
         </div>
     </div>

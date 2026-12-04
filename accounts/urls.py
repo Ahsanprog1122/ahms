@@ -1,6 +1,6 @@
 """accounts URL configuration."""
 
-from django.urls import path
+from django.urls import path, include
 from django.contrib.auth import views as auth_views
 from . import views
 
@@ -38,4 +38,7 @@ urlpatterns = [
         auth_views.PasswordResetCompleteView.as_view(template_name="accounts/password_reset_complete.html"),
         name="password_reset_complete",
     ),
+
+    # Allauth social account URLs (Google OAuth)
+    path("social/", include("allauth.socialaccount.urls")),
 ]

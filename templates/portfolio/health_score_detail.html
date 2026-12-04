@@ -1,117 +1,132 @@
 {% extends "base.html" %}
 
-{% block title %}Asset Health Score - AHMS{% endblock %}
+{% block title %}Asset Health Score &mdash; WealthWatch{% endblock %}
+{% block page_label %}Health Rating{% endblock %}
 
 {% block content %}
 <div class="space-y-6">
-    <!-- Header -->
-    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-8 rounded-2xl shadow-md flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-        <div>
-            <span class="text-xs font-bold uppercase tracking-widest text-indigo-300">Composite Rating</span>
-            <div class="flex items-baseline gap-3 mt-1">
-                <span class="text-6xl font-black">{{ score_result.total_score }}</span>
-                <span class="text-xl text-indigo-300">/ 100</span>
-                <span class="ml-4 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider
-                    {% if score_result.band == 'Healthy' %}bg-green-500/20 text-green-300 border border-green-500/30
-                    {% elif score_result.band == 'Moderately Healthy' %}bg-blue-500/20 text-blue-300 border border-blue-500/30
-                    {% elif score_result.band == 'Needs Improvement' %}bg-amber-500/20 text-amber-300 border border-amber-500/30
-                    {% else %}bg-red-500/20 text-red-300 border border-red-500/30{% endif %}">
+    <!-- Composite Rating Hero Banner -->
+    <div class="bg-gradient-to-br from-navy-950 via-navy-900 to-brand-900 dark:from-slate-900 dark:via-brand-900 dark:to-navy-950 text-white p-8 rounded-3xl shadow-lg border border-transparent dark:border-slate-800 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative overflow-hidden">
+        <div class="absolute inset-0 bg-dot-grid opacity-25 pointer-events-none"></div>
+        <div class="relative z-10">
+            <span class="text-xs font-mono font-semibold uppercase tracking-widest text-gold-400">Composite Rating</span>
+            <div class="flex items-baseline gap-3 mt-1.5 flex-wrap">
+                <span class="text-6xl font-black font-mono tabular-nums tracking-tight">{{ score_result.total_score }}</span>
+                <span class="text-xl font-mono text-blue-200">/ 100</span>
+                <span class="ml-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider border
+                    {% if score_result.band == 'Healthy' %}bg-emerald-500/20 text-emerald-300 border-emerald-400/30
+                    {% elif score_result.band == 'Moderately Healthy' %}bg-blue-500/20 text-blue-200 border-blue-400/30
+                    {% elif score_result.band == 'Needs Improvement' %}bg-amber-500/20 text-amber-300 border-amber-400/30
+                    {% else %}bg-rose-500/20 text-rose-300 border-rose-400/30{% endif %}">
                     {{ score_result.band }}
                 </span>
             </div>
-            <p class="text-xs text-indigo-200 mt-2">Health Score = &sum;(weight &times; indicator score). Published transparent formula.</p>
+            <p class="text-xs text-blue-100/90 mt-2.5">Health Score = &sum;(weight &times; indicator score). Published transparent quantitative formula.</p>
         </div>
-        <div class="text-right text-xs text-indigo-300 space-y-1">
-            <p>Score Bands:</p>
-            <p><strong class="text-green-400">80–100</strong>: Healthy</p>
-            <p><strong class="text-blue-400">60–79</strong>: Moderately Healthy</p>
-            <p><strong class="text-amber-400">40–59</strong>: Needs Improvement</p>
-            <p><strong class="text-red-400">0–39</strong>: Financially Weak</p>
+
+        <div class="relative z-10 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-xs text-slate-200 space-y-1.5 min-w-[210px]">
+            <p class="text-[10px] font-mono uppercase tracking-wider text-blue-200 font-semibold mb-1">Score Bands</p>
+            <p class="flex justify-between gap-4"><strong class="text-emerald-300 font-mono">80&ndash;100</strong> <span>Healthy</span></p>
+            <p class="flex justify-between gap-4"><strong class="text-blue-300 font-mono">60&ndash;79</strong> <span>Moderately Healthy</span></p>
+            <p class="flex justify-between gap-4"><strong class="text-amber-300 font-mono">40&ndash;59</strong> <span>Needs Improvement</span></p>
+            <p class="flex justify-between gap-4"><strong class="text-rose-300 font-mono">0&ndash;39</strong> <span>Financially Weak</span></p>
         </div>
     </div>
 
-    <!-- 6 Detailed Indicator Cards with Formula & Inputs -->
+    <!-- 6 Detailed Indicator Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- 1. Profitability (25%) -->
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
-            <div>
-                <div class="flex justify-between items-center mb-2">
-                    <h3 class="font-bold text-slate-900 text-sm">Profitability (25%)</h3>
-                    <span class="text-xl font-black text-indigo-600">{{ score_result.profitability_score }}/100</span>
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-card hover:shadow-card-hover transition flex flex-col justify-between">
+            <div class="space-y-3">
+                <div class="flex justify-between items-center">
+                    <h3 class="font-bold text-slate-900 dark:text-white text-sm">Profitability (25%)</h3>
+                    <span class="text-xl font-black font-mono tabular-nums text-brand-800 dark:text-brand-400">{{ score_result.profitability_score }}/100</span>
                 </div>
-                <p class="text-xs text-slate-500">Measures annualized total return since acquisition (price change plus income).</p>
+                <div class="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-brand-700 dark:bg-brand-500 rounded-full" style="width: {{ score_result.profitability_score }}%"></div>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Measures annualized total return since acquisition (price change plus income).</p>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-400">
+            <div class="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs font-mono text-slate-500 dark:text-slate-400">
                 Formula: 0 at &le;0%, 100 at &ge;12%, linear.
             </div>
         </div>
 
-        <!-- 2. Diversification (20%) -->
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
-            <div>
-                <div class="flex justify-between items-center mb-2">
-                    <h3 class="font-bold text-slate-900 text-sm">Diversification (20%)</h3>
-                    <span class="text-xl font-black text-indigo-600">{{ score_result.diversification_score }}/100</span>
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-card hover:shadow-card-hover transition flex flex-col justify-between">
+            <div class="space-y-3">
+                <div class="flex justify-between items-center">
+                    <h3 class="font-bold text-slate-900 dark:text-white text-sm">Diversification (20%)</h3>
+                    <span class="text-xl font-black font-mono tabular-nums text-emerald-700 dark:text-emerald-400">{{ score_result.diversification_score }}/100</span>
                 </div>
-                <p class="text-xs text-slate-500">Herfindahl-Hirschman Index (HHI) based on category shares.</p>
+                <div class="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-emerald-500 rounded-full" style="width: {{ score_result.diversification_score }}%"></div>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Herfindahl-Hirschman Index (HHI) based on category shares.</p>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-400">
-                HHI = {{ score_result.hhi }} &bull; Formula: (1 - HHI)/0.8 &times; 100
+            <div class="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs font-mono text-slate-500 dark:text-slate-400">
+                HHI = {{ score_result.hhi }} &bull; Formula: (1 &minus; HHI)/0.8 &times; 100
             </div>
         </div>
 
-        <!-- 3. Liquidity (15%) -->
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
-            <div>
-                <div class="flex justify-between items-center mb-2">
-                    <h3 class="font-bold text-slate-900 text-sm">Liquidity (15%)</h3>
-                    <span class="text-xl font-black text-indigo-600">{{ score_result.liquidity_score }}/100</span>
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-card hover:shadow-card-hover transition flex flex-col justify-between">
+            <div class="space-y-3">
+                <div class="flex justify-between items-center">
+                    <h3 class="font-bold text-slate-900 dark:text-white text-sm">Liquidity (15%)</h3>
+                    <span class="text-xl font-black font-mono tabular-nums text-sky-700 dark:text-sky-400">{{ score_result.liquidity_score }}/100</span>
                 </div>
-                <p class="text-xs text-slate-500">Share of portfolio held in cash, savings, listed shares, ETFs, and gold.</p>
+                <div class="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-sky-500 rounded-full" style="width: {{ score_result.liquidity_score }}%"></div>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Share of portfolio held in cash, savings, listed shares, ETFs, and gold.</p>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-400">
+            <div class="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs font-mono text-slate-500 dark:text-slate-400">
                 Liquid Share = {{ score_result.liquid_share }} &bull; Target = 50%
             </div>
         </div>
 
-        <!-- 4. Risk Exposure (15%) -->
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
-            <div>
-                <div class="flex justify-between items-center mb-2">
-                    <h3 class="font-bold text-slate-900 text-sm">Risk Exposure (15%)</h3>
-                    <span class="text-xl font-black text-indigo-600">{{ score_result.risk_score }}/100</span>
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-card hover:shadow-card-hover transition flex flex-col justify-between">
+            <div class="space-y-3">
+                <div class="flex justify-between items-center">
+                    <h3 class="font-bold text-slate-900 dark:text-white text-sm">Risk Exposure (15%)</h3>
+                    <span class="text-xl font-black font-mono tabular-nums text-indigo-700 dark:text-indigo-400">{{ score_result.risk_score }}/100</span>
                 </div>
-                <p class="text-xs text-slate-500">Largest single holding concentration penalty.</p>
+                <div class="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-indigo-500 rounded-full" style="width: {{ score_result.risk_score }}%"></div>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Largest single holding concentration penalty.</p>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-400">
+            <div class="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs font-mono text-slate-500 dark:text-slate-400">
                 Largest Holding = {{ score_result.largest_holding_share }} &bull; Safe &le; 20%
             </div>
         </div>
 
-        <!-- 5. Growth Performance (15%) -->
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
-            <div>
-                <div class="flex justify-between items-center mb-2">
-                    <h3 class="font-bold text-slate-900 text-sm">Growth (15%)</h3>
-                    <span class="text-xl font-black text-indigo-600">{{ score_result.growth_score }}/100</span>
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-card hover:shadow-card-hover transition flex flex-col justify-between">
+            <div class="space-y-3">
+                <div class="flex justify-between items-center">
+                    <h3 class="font-bold text-slate-900 dark:text-white text-sm">Growth (15%)</h3>
+                    <span class="text-xl font-black font-mono tabular-nums text-gold-600 dark:text-gold-400">{{ score_result.growth_score }}/100</span>
                 </div>
-                <p class="text-xs text-slate-500">12-month change in market value excluding new acquisitions.</p>
+                <div class="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-gold-500 rounded-full" style="width: {{ score_result.growth_score }}%"></div>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">12-month change in market value excluding new acquisitions.</p>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-400">
+            <div class="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs font-mono text-slate-500 dark:text-slate-400">
                 Formula: 0 at &le;0%, 100 at &ge;10%
             </div>
         </div>
 
-        <!-- 6. Income Generation (10%) -->
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
-            <div>
-                <div class="flex justify-between items-center mb-2">
-                    <h3 class="font-bold text-slate-900 text-sm">Income Yield (10%)</h3>
-                    <span class="text-xl font-black text-indigo-600">{{ score_result.income_score }}/100</span>
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-card hover:shadow-card-hover transition flex flex-col justify-between">
+            <div class="space-y-3">
+                <div class="flex justify-between items-center">
+                    <h3 class="font-bold text-slate-900 dark:text-white text-sm">Income Yield (10%)</h3>
+                    <span class="text-xl font-black font-mono tabular-nums text-emerald-700 dark:text-emerald-400">{{ score_result.income_score }}/100</span>
                 </div>
-                <p class="text-xs text-slate-500">Dividends, coupons, and rental cash flow received over last 12 months.</p>
+                <div class="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-emerald-600 rounded-full" style="width: {{ score_result.income_score }}%"></div>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Dividends, coupons, and rental cash flow received over last 12 months.</p>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-400">
+            <div class="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs font-mono text-slate-500 dark:text-slate-400">
                 Formula: 0 at 0%, 100 at &ge;4% yield
             </div>
         </div>

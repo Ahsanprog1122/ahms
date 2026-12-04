@@ -1,94 +1,181 @@
 {% extends "base.html" %}
 
-{% block title %}Asset Inventory - AHMS{% endblock %}
+{% block title %}Asset Inventory &mdash; WealthWatch{% endblock %}
+{% block page_label %}Holdings{% endblock %}
 
 {% block content %}
 <div class="space-y-6">
     <!-- Header -->
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-card">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900">Asset Inventory</h1>
-            <p class="text-sm text-slate-500">All financial and physical holdings with status labels & valuations</p>
+            <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">Asset Inventory</h1>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">All financial and physical holdings with status labels &amp; dated valuations</p>
         </div>
-        <div class="flex gap-2">
-            <a href="{% url 'asset_create' 'stock' %}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow transition flex items-center gap-1">
-                <span>+</span> Add New Asset
+        <div class="flex items-center gap-2.5">
+            <a href="{% url 'asset_create' 'stock' %}"
+               class="inline-flex items-center gap-1.5 bg-navy-900 dark:bg-brand-600 hover:bg-navy-950 dark:hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Add New Asset</span>
             </a>
         </div>
     </div>
 
-    <!-- Category & Status Filters -->
-    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap gap-2 text-xs font-semibold">
-        <button class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white">All Holdings ({{ asset_rows|length }})</button>
-        <button class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Stocks / Equities</button>
-        <button class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Real Estate & Land</button>
-        <button class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Gold & Metals</button>
-        <button class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Cash & Savings</button>
-        <button class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Funds & ETFs</button>
-        <button class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Bonds</button>
+    <!-- Category Filters & Search Bar -->
+    <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-card flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap gap-2 text-xs font-semibold" id="categoryFilters">
+            <button type="button" data-filter="all" onclick="filterAssets('all', this)"
+                    class="filter-pill px-3.5 py-1.5 rounded-xl bg-navy-900 dark:bg-brand-600 text-white transition cursor-pointer">
+                All Holdings ({{ asset_rows|length }})
+            </button>
+            <button type="button" data-filter="stocks" onclick="filterAssets('stocks', this)"
+                    class="filter-pill px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+                Stocks / Equities
+            </button>
+            <button type="button" data-filter="real_estate" onclick="filterAssets('real_estate', this)"
+                    class="filter-pill px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+                Real Estate &amp; Land
+            </button>
+            <button type="button" data-filter="gold" onclick="filterAssets('gold', this)"
+                    class="filter-pill px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+                Gold &amp; Metals
+            </button>
+            <button type="button" data-filter="cash" onclick="filterAssets('cash', this)"
+                    class="filter-pill px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+                Cash &amp; Savings
+            </button>
+            <button type="button" data-filter="funds" onclick="filterAssets('funds', this)"
+                    class="filter-pill px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+                Funds &amp; ETFs
+            </button>
+            <button type="button" data-filter="bonds" onclick="filterAssets('bonds', this)"
+                    class="filter-pill px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+                Bonds
+            </button>
+        </div>
+
+        <div class="relative w-full lg:w-64 shrink-0">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input type="text" id="assetSearchInput" oninput="applyAssetFilters()"
+                   placeholder="Search holdings..."
+                   class="w-full pl-9 pr-3.5 py-2 bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-800/20 dark:focus:ring-brand-500/30 focus:border-brand-800 dark:focus:border-brand-500 transition">
+        </div>
     </div>
 
     <!-- Asset Table -->
-    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-card overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm text-slate-600">
-                <thead class="bg-slate-50 text-xs uppercase font-semibold text-slate-500 border-b border-slate-200">
+            <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+                <thead class="bg-slate-50 dark:bg-slate-800/70 text-[11px] font-mono uppercase font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
                     <tr>
-                        <th class="px-6 py-3">Asset Name</th>
-                        <th class="px-6 py-3">Category</th>
-                        <th class="px-6 py-3">Acquisition Cost</th>
-                        <th class="px-6 py-3">Current Value (PKR)</th>
-                        <th class="px-6 py-3">Gain / Return</th>
-                        <th class="px-6 py-3">Health Status</th>
-                        <th class="px-6 py-3 text-right">Actions</th>
+                        <th class="px-6 py-3.5">Asset Name</th>
+                        <th class="px-6 py-3.5">Category</th>
+                        <th class="px-6 py-3.5">Acquisition Cost</th>
+                        <th class="px-6 py-3.5">Current Value (PKR)</th>
+                        <th class="px-6 py-3.5">Gain / Return</th>
+                        <th class="px-6 py-3.5">Health Status</th>
+                        <th class="px-6 py-3.5 text-right">Actions</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800" id="assetTableBody">
                     {% for item in asset_rows %}
-                        <tr class="hover:bg-slate-50 transition">
+                        <tr class="asset-row hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition"
+                            data-category="{{ item.asset.category }}"
+                            data-name="{{ item.asset.name|lower }}">
                             <td class="px-6 py-4">
-                                <a href="{% url 'asset_detail' item.asset.id %}" class="font-bold text-indigo-600 hover:underline block">
+                                <a href="{% url 'asset_detail' item.asset.id %}" class="font-bold text-slate-900 dark:text-white hover:text-brand-700 dark:hover:text-brand-400 hover:underline block transition">
                                     {{ item.asset.name }}
                                 </a>
-                                <span class="text-xs text-slate-400">Purchased {{ item.asset.purchase_date }}</span>
+                                <span class="text-xs text-slate-400 dark:text-slate-500 font-mono">Purchased {{ item.asset.purchase_date }}</span>
                             </td>
                             <td class="px-6 py-4 capitalize">
-                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-800">
-                                    {{ item.asset.category }}
+                                <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                                    {{ item.asset.get_category_display|default:item.asset.category }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4">PKR {{ item.asset.cost_basis|floatformat:2 }}</td>
-                            <td class="px-6 py-4 font-semibold text-slate-900">PKR {{ item.current_val|floatformat:2 }}</td>
-                            <td class="px-6 py-4 font-medium {% if item.gain >= 0 %}text-emerald-600{% else %}text-red-600{% endif %}">
+                            <td class="px-6 py-4 font-mono tabular-nums text-xs">PKR {{ item.asset.cost_basis|floatformat:2 }}</td>
+                            <td class="px-6 py-4 font-bold font-mono tabular-nums text-slate-900 dark:text-white text-xs">PKR {{ item.current_val|floatformat:2 }}</td>
+                            <td class="px-6 py-4 font-bold font-mono tabular-nums text-xs {% if item.gain >= 0 %}text-emerald-600 dark:text-emerald-400{% else %}text-rose-600 dark:text-rose-400{% endif %}">
                                 {% if item.gain >= 0 %}+{% endif %}PKR {{ item.gain|floatformat:2 }}
                             </td>
                             <td class="px-6 py-4">
-                                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold
-                                    {% if item.status == 'Healthy' %}bg-green-100 text-green-800
-                                    {% elif item.status == 'Watch' %}bg-amber-100 text-amber-800
-                                    {% else %}bg-red-100 text-red-800{% endif %}">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border
+                                    {% if item.status == 'Healthy' %}bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800
+                                    {% elif item.status == 'Watch' %}bg-gold-50 dark:bg-amber-950/60 text-gold-700 dark:text-gold-400 border-gold-200 dark:border-amber-800
+                                    {% else %}bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800{% endif %}">
                                     {{ item.status }}
                                 </span>
                             </td>
                             <td class="px-6 py-4 text-right">
-                                <a href="{% url 'asset_detail' item.asset.id %}" class="text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg transition">
-                                    Manage &rarr;
+                                <a href="{% url 'asset_detail' item.asset.id %}"
+                                   class="inline-flex items-center gap-1 text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-navy-900 dark:hover:bg-brand-600 text-slate-700 dark:text-slate-200 hover:text-white px-3 py-1.5 rounded-xl transition cursor-pointer">
+                                    <span>Manage</span>
+                                    <i data-lucide="arrow-right" class="w-3 h-3"></i>
                                 </a>
                             </td>
                         </tr>
                     {% empty %}
                         <tr>
-                            <td colspan="7" class="px-6 py-12 text-center text-slate-400">
-                                <p class="text-sm">No assets recorded in your portfolio yet.</p>
-                                <a href="{% url 'asset_create' 'stock' %}" class="mt-3 inline-block bg-indigo-600 text-white text-xs font-semibold px-4 py-2 rounded-lg">
-                                    Add your first asset
+                            <td colspan="7" class="px-6 py-12 text-center text-slate-400 dark:text-slate-500">
+                                <p class="text-sm mb-3">No assets recorded in your portfolio yet.</p>
+                                <a href="{% url 'asset_create' 'stock' %}" class="inline-flex items-center gap-1.5 bg-navy-900 dark:bg-brand-600 hover:bg-navy-950 dark:hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                    <span>Add your first asset</span>
                                 </a>
                             </td>
                         </tr>
                     {% endfor %}
+                    <tr id="emptyFilterRow" class="hidden">
+                        <td colspan="7" class="px-6 py-10 text-center text-xs text-slate-500 dark:text-slate-400">
+                            No holdings match the selected category or search query.
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>
     </div>
 </div>
+
+<script>
+    let activeCategory = 'all';
+    const activeClasses = ['bg-navy-900', 'dark:bg-brand-600', 'text-white'];
+    const inactiveClasses = ['bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300', 'hover:bg-slate-200', 'dark:hover:bg-slate-700'];
+
+    function filterAssets(category, btn) {
+        activeCategory = category;
+        document.querySelectorAll('.filter-pill').forEach(el => {
+            el.classList.remove(...activeClasses);
+            el.classList.add(...inactiveClasses);
+        });
+        if (btn) {
+            btn.classList.remove(...inactiveClasses);
+            btn.classList.add(...activeClasses);
+        }
+        applyAssetFilters();
+    }
+
+    function applyAssetFilters() {
+        const query = (document.getElementById('assetSearchInput')?.value || '').trim().toLowerCase();
+        const rows = document.querySelectorAll('.asset-row');
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const rowCat = row.getAttribute('data-category') || '';
+            const rowName = row.getAttribute('data-name') || '';
+            const matchesCat = activeCategory === 'all' || rowCat === activeCategory;
+            const matchesQuery = !query || rowName.includes(query);
+
+            if (matchesCat && matchesQuery) {
+                row.classList.remove('hidden');
+                visibleCount++;
+            } else {
+                row.classList.add('hidden');
+            }
+        });
+
+        const emptyFilterRow = document.getElementById('emptyFilterRow');
+        if (emptyFilterRow && rows.length > 0) {
+            emptyFilterRow.classList.toggle('hidden', visibleCount > 0);
+        }
+    }
+</script>
 {% endblock %}

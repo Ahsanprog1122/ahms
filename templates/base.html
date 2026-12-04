@@ -1,192 +1,412 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-slate-900">
+<html lang="en" class="h-full bg-[#F6F8FC] dark:bg-navy-950">
+
 <head>
+    {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}AHMS &mdash; Institutional Asset Health Engine{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/wealthwatch_logo.svg' %}">
+    <title>{% block title %}WealthWatch &mdash; Asset Health Management System{% endblock %}</title>
 
-    <!-- Professional Typography: Inter Font -->
+    <!-- Prevent flash of wrong theme -->
+    <script>
+        (function () {
+            try {
+                const stored = localStorage.getItem('ww_theme');
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (stored === 'dark' || (!stored && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    <!-- UI/UX Pro Max Typography: Fira Sans & Fira Code -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Lucide Modern Icons CDN -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom Design System CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
+                        sans: ['Fira Sans', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['Fira Code', 'ui-monospace', 'SFMono-Regular', 'monospace'],
                     },
                     colors: {
-                        emerald: {
-                            400: '#34d399',
-                            500: '#10b981',
-                            600: '#059669',
-                            950: '#022c22',
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
                         },
-                        amber: {
-                            400: '#fbbf24',
-                            500: '#f59e0b',
-                            950: '#451a03',
+                        navy: {
+                            50: '#f0f5ff',
+                            100: '#e0ebff',
+                            700: '#1d3e85',
+                            800: '#142c65',
+                            900: '#0f172a',
+                            950: '#090f1d',
                         },
                         teal: {
-                            400: '#2dd4bf',
-                            500: '#14b8a6',
-                            950: '#042f2e',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
                         },
-                        slate: {
-                            850: '#131b2e',
-                            900: '#0b1120',
-                            950: '#060913',
+                        gold: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            400: '#fbbf24',
+                            500: '#d97706',
+                            600: '#b45309',
+                            700: '#92400e',
                         }
+                    },
+                    boxShadow: {
+                        'card': '0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 1px 3px 0 rgba(15, 23, 42, 0.03)',
+                        'card-hover': '0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 4px 10px -6px rgba(15, 23, 42, 0.04)',
                     }
                 }
             }
         }
     </script>
-
-    <style>
-        body {
-            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-        }
-        /* Custom subtle scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0f172a;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #334155;
-            border-radius: 3px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #475569;
-        }
-    </style>
 </head>
-<body class="h-full bg-slate-950 text-slate-100 flex flex-col font-sans antialiased selection:bg-indigo-500 selection:text-white">
 
-    <!-- Top Navigation Header (High-Finance / Institutional Design) -->
-    <header class="border-b border-slate-800/80 bg-slate-900/90 backdrop-blur-md sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16">
-                <!-- Brand / Symbol -->
-                <div class="flex items-center space-x-6">
-                    <a href="{% url 'root' %}" class="flex items-center gap-3 group">
-                        <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-teal-500 to-emerald-400 flex items-center justify-center font-black text-slate-950 text-base shadow-lg shadow-teal-500/20 group-hover:scale-105 transition">
-                            A
-                        </div>
+<body class="min-h-full bg-[#F6F8FC] dark:bg-navy-950 text-slate-900 dark:text-slate-100 font-sans antialiased selection:bg-brand-600 selection:text-white transition-colors duration-200">
+    {% block shell %}
+    {% if user.is_authenticated %}
+    <!-- Authenticated Fintech Workspace Shell (Sidebar + Topbar) -->
+    <div class="min-h-screen flex bg-[#F6F8FC] dark:bg-navy-950">
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebarBackdrop"
+             class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden"
+             onclick="toggleSidebar(false)"></div>
+
+        <!-- Left Navigation Sidebar -->
+        <aside id="appSidebar"
+               class="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-slate-900 border-r border-slate-200/90 dark:border-slate-800 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static lg:inset-auto transition-transform duration-200 ease-out">
+            <div>
+                <!-- Brand Header -->
+                <div class="h-16 px-5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
+                    <a href="{% url 'root' %}" class="flex items-center gap-3 group cursor-pointer">
+                        <img src="{% static 'images/wealthwatch_logo.svg' %}" alt="WealthWatch logo"
+                             class="w-10 h-10 object-contain rounded-xl bg-slate-50 dark:bg-slate-800 p-1 border border-slate-200/80 dark:border-slate-700 shadow-xs">
                         <div class="flex flex-col">
-                            <span class="text-lg font-black tracking-wider text-white leading-tight">AHMS</span>
-                            <span class="text-[10px] text-teal-400 font-mono tracking-widest uppercase">Asset Health</span>
+                            <span class="text-base font-bold tracking-tight text-slate-900 dark:text-white leading-none">WealthWatch</span>
+                            <span class="text-[10px] font-mono uppercase tracking-widest text-gold-600 dark:text-gold-400 font-semibold mt-1">Asset Health</span>
                         </div>
                     </a>
-                    <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-950/40 border border-emerald-800/50 text-[11px] font-mono text-emerald-400">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                        PKR BASE
+                    <button type="button" onclick="toggleSidebar(false)"
+                            class="lg:hidden p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                            aria-label="Close navigation menu">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Navigation Groups -->
+                <nav class="p-4 space-y-6 text-sm" aria-label="Primary Workspace Navigation">
+                    {% with url_name=request.resolver_match.url_name %}
+                    <div>
+                        <p class="px-3 mb-2 text-[10px] font-mono font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500">General</p>
+                        <div class="space-y-1">
+                            <a href="{% url 'dashboard' %}"
+                               class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition duration-150 cursor-pointer
+                               {% if url_name == 'dashboard' %}bg-navy-900 dark:bg-brand-600 text-white shadow-sm{% else %}text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white{% endif %}">
+                                <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                                <span>Dashboard</span>
+                            </a>
+                            <a href="{% url 'asset_list' %}"
+                               class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition duration-150 cursor-pointer
+                               {% if url_name == 'asset_list' or url_name == 'asset_detail' or url_name == 'asset_create' %}bg-navy-900 dark:bg-brand-600 text-white shadow-sm{% else %}text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white{% endif %}">
+                                <i data-lucide="wallet" class="w-4 h-4"></i>
+                                <span>Holdings</span>
+                            </a>
+                            <a href="{% url 'portfolio_analysis' %}"
+                               class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition duration-150 cursor-pointer
+                               {% if url_name == 'portfolio_analysis' %}bg-navy-900 dark:bg-brand-600 text-white shadow-sm{% else %}text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white{% endif %}">
+                                <i data-lucide="pie-chart" class="w-4 h-4"></i>
+                                <span>Risk &amp; HHI</span>
+                            </a>
+                            <a href="{% url 'health_score_detail' %}"
+                               class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition duration-150 cursor-pointer
+                               {% if url_name == 'health_score_detail' %}bg-navy-900 dark:bg-brand-600 text-white shadow-sm{% else %}text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white{% endif %}">
+                                <i data-lucide="activity" class="w-4 h-4"></i>
+                                <span>Health Rating</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="px-3 mb-2 text-[10px] font-mono font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500">Surveillance</p>
+                        <div class="space-y-1">
+                            <a href="{% url 'alerts_list' %}"
+                               class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition duration-150 cursor-pointer
+                               {% if url_name == 'alerts_list' %}bg-navy-900 dark:bg-brand-600 text-white shadow-sm{% else %}text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white{% endif %}">
+                                <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                                <span>Alerts</span>
+                            </a>
+                            <a href="{% url 'reports_view' %}"
+                               class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition duration-150 cursor-pointer
+                               {% if url_name == 'reports_view' %}bg-navy-900 dark:bg-brand-600 text-white shadow-sm{% else %}text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white{% endif %}">
+                                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                                <span>Reports</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="px-3 mb-2 text-[10px] font-mono font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500">System</p>
+                        <div class="space-y-1">
+                            <a href="{% url 'settings_view' %}"
+                               class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition duration-150 cursor-pointer
+                               {% if url_name == 'settings_view' %}bg-navy-900 dark:bg-brand-600 text-white shadow-sm{% else %}text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white{% endif %}">
+                                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                                <span>Settings</span>
+                            </a>
+                        </div>
+                    </div>
+                    {% endwith %}
+                </nav>
+            </div>
+
+            <!-- Sidebar Bottom Card -->
+            <div class="p-4 border-t border-slate-100 dark:border-slate-800">
+                <div class="rounded-2xl bg-gradient-to-br from-navy-900 to-brand-900 dark:from-slate-800 dark:to-brand-900/90 text-white p-4 space-y-3 shadow-sm border border-transparent dark:border-slate-700/70">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-mono uppercase tracking-wider text-blue-200">Base Currency</span>
+                        <span class="inline-flex items-center gap-1.5 text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-white/10 text-gold-400">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            PKR LIVE
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed">Record new equity, bullion, cash, or real estate positions.</p>
+                    <a href="{% url 'asset_create' 'stock' %}"
+                       class="w-full inline-flex items-center justify-center gap-1.5 bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-xs py-2 px-3 rounded-xl transition cursor-pointer">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>Add Holding</span>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Column -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Top Utility Header -->
+            <header class="h-16 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800 sticky top-0 z-30 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="toggleSidebar(true)"
+                            class="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                            aria-label="Open navigation menu">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <div class="hidden sm:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                        <span class="font-medium text-slate-400 dark:text-slate-500">Terminal</span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 dark:text-slate-600"></i>
+                        <span class="font-semibold text-slate-800 dark:text-slate-100">{% block page_label %}Portfolio Workspace{% endblock %}</span>
                     </div>
                 </div>
 
-                <!-- Central Navigation Links (Clean Minimal Typography) -->
-                <nav class="hidden lg:flex items-center space-x-1 text-xs font-medium text-slate-300">
-                    <a href="{% url 'dashboard' %}" class="px-3 py-2 rounded-lg hover:bg-slate-800 hover:text-teal-300 transition">Dashboard</a>
-                    <a href="{% url 'asset_list' %}" class="px-3 py-2 rounded-lg hover:bg-slate-800 hover:text-teal-300 transition">Holdings</a>
-                    <a href="{% url 'portfolio_analysis' %}" class="px-3 py-2 rounded-lg hover:bg-slate-800 hover:text-teal-300 transition">Risk & HHI</a>
-                    <a href="{% url 'health_score_detail' %}" class="px-3 py-2 rounded-lg hover:bg-slate-800 hover:text-teal-300 transition">Health Rating</a>
-                    <a href="{% url 'alerts_list' %}" class="px-3 py-2 rounded-lg hover:bg-slate-800 hover:text-amber-300 transition">Alerts</a>
-                    <a href="{% url 'reports_view' %}" class="px-3 py-2 rounded-lg hover:bg-slate-800 hover:text-teal-300 transition">Statements</a>
-                    <a href="{% url 'settings_view' %}" class="px-3 py-2 rounded-lg hover:bg-slate-800 hover:text-teal-300 transition">Settings</a>
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Dark / Light Mode Toggle -->
+                    <button type="button" onclick="toggleTheme()"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-medium transition cursor-pointer"
+                            aria-label="Toggle dark or light mode" title="Switch Dark / Light mode">
+                        <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:inline text-gold-400"></i>
+                        <span class="hidden xl:inline dark:hidden">Dark</span>
+                        <span class="hidden xl:dark:inline">Light</span>
+                    </button>
+
+                    <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        PKR BASE
+                    </span>
+
+                    <a href="{% url 'asset_create' 'stock' %}"
+                       class="hidden sm:inline-flex items-center gap-1.5 bg-brand-800 hover:bg-brand-900 dark:bg-brand-600 dark:hover:bg-brand-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>Add Holding</span>
+                    </a>
+
+                    <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs">
+                        <div class="w-6 h-6 rounded-lg bg-brand-100 dark:bg-brand-900/60 text-brand-800 dark:text-brand-200 flex items-center justify-center font-bold text-[11px] uppercase">
+                            {{ user.username|slice:":1" }}
+                        </div>
+                        <span class="font-semibold text-slate-800 dark:text-slate-100 hidden sm:inline">{{ user.username }}</span>
+                    </div>
+
+                    <form method="post" action="{% url 'logout' %}" class="inline">
+                        {% csrf_token %}
+                        <button type="submit"
+                                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/60 hover:border-rose-200 dark:hover:border-rose-800 hover:text-rose-700 dark:hover:text-rose-300 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer"
+                                title="Sign out">
+                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">Logout</span>
+                        </button>
+                    </form>
+                </div>
+            </header>
+
+            <!-- Flash Messages -->
+            {% if messages %}
+            <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5">
+                {% for message in messages %}
+                <div class="p-3.5 mb-2 rounded-xl text-xs font-medium border flex items-center gap-2.5 shadow-xs
+                    {% if message.tags == 'error' %}bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200 border-rose-200 dark:border-rose-800
+                    {% elif message.tags == 'success' %}bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800
+                    {% else %}bg-blue-50 dark:bg-blue-950/60 text-blue-900 dark:text-blue-200 border-blue-200 dark:border-blue-800{% endif %}">
+                    <i data-lucide="{% if message.tags == 'error' %}alert-circle{% elif message.tags == 'success' %}check-circle-2{% else %}info{% endif %}" class="w-4 h-4 shrink-0"></i>
+                    <span>{{ message }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Main Content Container -->
+            <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    {% else %}
+    <!-- Public Marketing Header Shell -->
+    <div class="min-h-screen flex flex-col bg-[#F6F8FC] dark:bg-navy-950">
+        <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <a href="{% url 'root' %}" class="flex items-center gap-3 cursor-pointer">
+                    <img src="{% static 'images/wealthwatch_logo.svg' %}" alt="WealthWatch logo"
+                         class="w-10 h-10 object-contain rounded-xl bg-slate-50 dark:bg-slate-800 p-1 border border-slate-200/80 dark:border-slate-700 shadow-xs">
+                    <div class="flex flex-col">
+                        <span class="text-base font-bold tracking-tight text-slate-900 dark:text-white leading-none">WealthWatch</span>
+                        <span class="text-[10px] font-mono uppercase tracking-widest text-gold-600 dark:text-gold-400 font-semibold mt-1">Asset Health</span>
+                    </div>
+                </a>
+
+                <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
+                    <a href="#blindspots" class="hover:text-slate-900 dark:hover:text-white transition">Diagnostics</a>
+                    <a href="#instruments" class="hover:text-slate-900 dark:hover:text-white transition">Instruments</a>
+                    <a href="#methodology" class="hover:text-slate-900 dark:hover:text-white transition">Health Score</a>
                 </nav>
 
-                <!-- User Session Menu -->
-                <div class="flex items-center space-x-3 text-xs">
-                    {% if user.is_authenticated %}
-                        <div class="flex items-center gap-2 bg-slate-800/80 border border-slate-700/60 rounded-lg px-3 py-1.5">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                            <span class="font-medium text-slate-200">{{ user.username }}</span>
-                        </div>
-                        <form method="post" action="{% url 'logout' %}" class="inline">
-                            {% csrf_token %}
-                            <button type="submit" class="bg-slate-800 hover:bg-rose-950/60 hover:text-rose-300 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 hover:border-rose-900 transition">
-                                Disconnect
-                            </button>
-                        </form>
-                    {% else %}
-                        <a href="{% url 'login' %}" class="text-slate-300 hover:text-white px-3 py-1.5 font-medium transition">Sign In</a>
-                        <a href="{% url 'signup' %}" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2 rounded-lg shadow-md shadow-emerald-500/10 transition">
-                            Open Account
-                        </a>
-                    {% endif %}
+                <div class="flex items-center gap-2.5 sm:gap-3 text-sm">
+                    <button type="button" onclick="toggleTheme()"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-medium transition cursor-pointer"
+                            aria-label="Toggle dark or light mode" title="Switch Dark / Light mode">
+                        <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:inline text-gold-400"></i>
+                        <span class="hidden sm:inline dark:hidden">Dark</span>
+                        <span class="hidden sm:dark:inline">Light</span>
+                    </button>
+
+                    <a href="{% url 'login' %}" class="px-4 py-2 rounded-xl font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                        Sign In
+                    </a>
+                    <a href="{% url 'signup' %}" class="px-4 py-2 rounded-xl font-semibold bg-navy-900 dark:bg-brand-600 hover:bg-navy-950 dark:hover:bg-brand-700 text-white shadow-sm transition cursor-pointer">
+                        Get Started
+                    </a>
                 </div>
             </div>
-        </div>
+        </header>
 
-        <!-- Mobile Quick Subbar -->
-        <div class="lg:hidden flex overflow-x-auto px-4 py-2.5 bg-slate-900 border-t border-slate-800 text-xs space-x-4">
-            <a href="{% url 'dashboard' %}" class="text-slate-300 whitespace-nowrap hover:text-white">Dashboard</a>
-            <a href="{% url 'asset_list' %}" class="text-slate-300 whitespace-nowrap hover:text-white">Holdings</a>
-            <a href="{% url 'portfolio_analysis' %}" class="text-slate-300 whitespace-nowrap hover:text-white">Analysis</a>
-            <a href="{% url 'health_score_detail' %}" class="text-slate-300 whitespace-nowrap hover:text-white">Health Score</a>
-            <a href="{% url 'alerts_list' %}" class="text-slate-300 whitespace-nowrap hover:text-white">Alerts</a>
-            <a href="{% url 'reports_view' %}" class="text-slate-300 whitespace-nowrap hover:text-white">Reports</a>
-            <a href="{% url 'settings_view' %}" class="text-slate-300 whitespace-nowrap hover:text-white">Settings</a>
-        </div>
-    </header>
-
-    <!-- Global Alert / Messages -->
-    {% if messages %}
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 w-full">
-        {% for message in messages %}
-            <div class="p-4 mb-2 rounded-xl text-xs font-medium border flex items-center gap-3
-                {% if message.tags == 'error' %}bg-rose-950/40 text-rose-300 border-rose-900/60
-                {% elif message.tags == 'success' %}bg-emerald-950/40 text-emerald-300 border-emerald-900/60
-                {% else %}bg-indigo-950/40 text-indigo-300 border-indigo-900/60{% endif %}">
-                <i data-lucide="info" class="w-4 h-4"></i>
+        {% if messages %}
+        <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+            {% for message in messages %}
+            <div class="p-3.5 mb-2 rounded-xl text-xs font-medium border flex items-center gap-2.5
+                {% if message.tags == 'error' %}bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200 border-rose-200 dark:border-rose-800
+                {% elif message.tags == 'success' %}bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800
+                {% else %}bg-blue-50 dark:bg-blue-950/60 text-blue-900 dark:text-blue-200 border-blue-200 dark:border-blue-800{% endif %}">
                 <span>{{ message }}</span>
             </div>
-        {% endfor %}
-    </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
     {% endif %}
 
-    <!-- Main Content Application Shell -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {% block content %}{% endblock %}
-    </main>
+                {% block content %}{% endblock %}
 
-    <!-- Institutional Footer with Regulatory Disclaimer -->
-    <footer class="border-t border-slate-800/80 bg-slate-900 py-8 mt-auto text-xs text-slate-400">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                <div class="flex items-center gap-3">
-                    <span class="font-bold text-white tracking-wider">AHMS ARCHITECTURE</span>
-                    <span class="text-slate-600">&bull;</span>
-                    <span class="text-slate-400 font-mono">FINTECH DEPT &bull; 2026</span>
+    {% if user.is_authenticated %}
+            </main>
+
+            <!-- Workspace Footer -->
+            <footer class="border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 py-4 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 dark:text-slate-400">
+                <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-slate-900 dark:text-white">WealthWatch</span>
+                        <span class="text-slate-300 dark:text-slate-600">&bull;</span>
+                        <span>Asset Health Management System (PKR Base)</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 dark:text-slate-500">
+                        Decision support only &mdash; does not constitute certified financial or investment advice.
+                    </p>
                 </div>
-                <div class="text-slate-400 font-mono text-[11px]">
-                    DECIMAL PRECISION ENGINE &bull; MULTI-TENANT ISOLATED
-                </div>
-            </div>
-            <p class="text-[11px] text-slate-400 leading-relaxed border-t border-slate-800/60 pt-3">
-                <strong class="text-slate-300">Regulatory Disclaimer:</strong> The Asset Health Management System (AHMS) provides rule-based decision support, mathematical portfolio modeling, and diagnostic health scores. It does not provide certified financial, tax, or investment advice. Valuation estimates for unlisted assets (real estate, private holdings) reflect user inputs and manual appraisal records.
-            </p>
+            </footer>
         </div>
-    </footer>
+    </div>
+    {% else %}
+        </main>
 
-    <!-- Initialize Modern Icons -->
+        <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-6 text-xs text-slate-500 dark:text-slate-400">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="font-bold text-slate-900 dark:text-white">WealthWatch</span>
+                    <span class="text-slate-300 dark:text-slate-600">&bull;</span>
+                    <span>Asset Health Management System (PKR Base)</span>
+                </div>
+                <p class="text-[11px] text-slate-400 dark:text-slate-500">
+                    Recommendations are decision support only and do not constitute certified financial or investment advice.
+                </p>
+            </div>
+        </footer>
+    </div>
+    {% endif %}
+    {% endblock %}
+
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
+        function toggleSidebar(open) {
+            const sidebar = document.getElementById('appSidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            if (!sidebar || !backdrop) return;
+            if (open) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            try {
+                localStorage.setItem('ww_theme', isDark ? 'dark' : 'light');
+            } catch (e) {}
+            window.dispatchEvent(new CustomEvent('ww-theme-changed', { detail: { dark: isDark } }));
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
             if (typeof lucide !== 'undefined') {
                 lucide.createIcons();
             }
         });
     </script>
 </body>
+
 </html>

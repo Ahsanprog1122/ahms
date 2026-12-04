@@ -118,9 +118,12 @@ class PortfolioAnalyticsBridge:
             )
         elif hasattr(asset_m, "cashaccount"):
             ca = asset_m.cashaccount
+            # For cash accounts, balance = quantity * purchase_price (USD amount * PKR/USD rate)
+            # purchase_price stores the exchange rate, quantity stores the USD amount
+            balance = (ca.quantity * ca.purchase_price) if ca.quantity and ca.purchase_price else ca.purchase_price
             return AnalyticsCashAsset(
                 name=ca.name,
-                balance=ca.purchase_price,
+                balance=balance,
                 purchase_date=ca.purchase_date,
                 interest_rate=ca.interest_rate,
                 costs=ca.costs,
