@@ -1,0 +1,380 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}WealthWatch &mdash; Quantitative Asset Health Management{% endblock %}
+{% block page_label %}Overview{% endblock %}
+
+{% block content %}
+<div class="space-y-20 py-4 sm:py-8">
+    <!-- Hero Section: Clean Modern Fintech Split Hero -->
+    <section
+        class="relative rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-card p-8 sm:p-12 lg:p-14 overflow-hidden">
+        <div class="absolute inset-0 bg-dot-grid-dark opacity-50 pointer-events-none"></div>
+        <div
+            class="absolute -top-28 -right-28 w-96 h-96 bg-brand-500/10 dark:bg-brand-500/15 rounded-full blur-3xl pointer-events-none">
+        </div>
+        <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-gold-500/10 rounded-full blur-3xl pointer-events-none">
+        </div>
+
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <!-- Left Hero Copy -->
+            <div class="lg:col-span-7 space-y-6">
+                <div
+                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 dark:bg-brand-900/40 border border-brand-200/80 dark:border-brand-700/60 text-xs font-mono font-semibold text-brand-800 dark:text-brand-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>ASSET HEALTH ENGINE &bull; PKR STANDARDIZED</span>
+                </div>
+
+                <h1
+                    class="text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.08]">
+                    Beyond Net Worth. <br>
+                    <span
+                        class="text-transparent bg-clip-text bg-gradient-to-r from-brand-800 via-brand-600 to-gold-600 dark:from-brand-400 dark:via-sky-400 dark:to-gold-400">
+                        Know if your wealth is healthy.
+                    </span>
+                </h1>
+
+                <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+                    Traditional trackers only tally balances. <strong
+                        class="text-slate-900 dark:text-white font-semibold">WealthWatch</strong> evaluates
+                    profitability, liquid runway, category diversification, and concentration hazard to compute an
+                    objective <strong class="text-slate-900 dark:text-white font-semibold">0&ndash;100 Asset Health
+                        Score</strong>.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-3.5 pt-2">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}"
+                        class="inline-flex items-center gap-2 bg-navy-900 dark:bg-brand-600 hover:bg-navy-950 dark:hover:bg-brand-700 text-white font-semibold px-6 py-3.5 rounded-xl text-sm shadow-sm transition cursor-pointer">
+                        <span>Open Portfolio Terminal</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                    {% else %}
+                    <a href="{% url 'signup' %}"
+                        class="inline-flex items-center gap-2 bg-navy-900 dark:bg-brand-600 hover:bg-navy-950 dark:hover:bg-brand-700 text-white font-semibold px-6 py-3.5 rounded-xl text-sm shadow-sm transition cursor-pointer">
+                        <span>Initialize Portfolio (PKR)</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                    <a href="{% url 'login' %}"
+                        class="inline-flex items-center gap-2 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold px-6 py-3.5 rounded-xl text-sm border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                        <span>Sign In</span>
+                    </a>
+                    {% endif %}
+                </div>
+
+                <div
+                    class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-slate-100 dark:border-slate-800 text-xs font-mono text-slate-500 dark:text-slate-400">
+                    <div class="flex items-center gap-1.5">
+                        <i data-lucide="check-circle-2"
+                            class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
+                        <span>Decimal Precision</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <i data-lucide="check-circle-2"
+                            class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
+                        <span>HHI Concentration</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <i data-lucide="check-circle-2"
+                            class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
+                        <span>PKR Multi-Asset</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <i data-lucide="check-circle-2"
+                            class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
+                        <span>Tenant Isolated</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Hero Visual Preview Card -->
+            <div class="lg:col-span-5">
+                <div
+                    class="rounded-2xl bg-gradient-to-br from-navy-950 via-navy-900 to-brand-900 dark:from-slate-950 dark:via-slate-900 dark:to-brand-900 text-white p-6 shadow-xl border border-navy-800 dark:border-slate-700 space-y-5 relative overflow-hidden">
+                    <div
+                        class="absolute -right-12 -top-12 w-40 h-40 bg-brand-500/20 rounded-full blur-2xl pointer-events-none">
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-mono uppercase tracking-widest text-blue-200">Composite
+                                Rating</span>
+                            <div class="flex items-baseline gap-2 mt-1">
+                                <span class="text-4xl font-extrabold font-mono tabular-nums text-white">84</span>
+                                <span class="text-xs font-mono text-blue-200">/ 100</span>
+                            </div>
+                        </div>
+                        <span
+                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            Healthy
+                        </span>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <div>
+                            <div class="flex justify-between text-[11px] font-mono text-slate-300 mb-1">
+                                <span>Profitability (25%)</span>
+                                <span class="text-white font-semibold">88</span>
+                            </div>
+                            <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                <div class="h-full bg-emerald-400 rounded-full" style="width: 88%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] font-mono text-slate-300 mb-1">
+                                <span>Diversification HHI (20%)</span>
+                                <span class="text-white font-semibold">82</span>
+                            </div>
+                            <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                <div class="h-full bg-brand-500 rounded-full" style="width: 82%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] font-mono text-slate-300 mb-1">
+                                <span>Liquidity Runway (15%)</span>
+                                <span class="text-white font-semibold">79</span>
+                            </div>
+                            <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                <div class="h-full bg-gold-400 rounded-full" style="width: 79%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 pt-2 border-t border-white/10">
+                        <div class="rounded-xl bg-white/5 border border-white/10 p-3">
+                            <span class="text-[10px] font-mono uppercase text-slate-400 block">Liquid Share</span>
+                            <span class="text-sm font-bold font-mono text-white mt-0.5 block">54.2%</span>
+                        </div>
+                        <div class="rounded-xl bg-white/5 border border-white/10 p-3">
+                            <span class="text-[10px] font-mono uppercase text-slate-400 block">HHI Index</span>
+                            <span class="text-sm font-bold font-mono text-gold-400 mt-0.5 block">0.21</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Five Structural Gaps Solved -->
+    <section id="blindspots" class="space-y-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div class="space-y-1.5">
+                <span
+                    class="text-xs font-mono text-brand-700 dark:text-brand-400 uppercase tracking-widest font-semibold">Diagnostic
+                    Scope</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">The Five
+                    Fundamental Wealth Blindspots</h2>
+                <p class="text-sm text-slate-500 dark:text-slate-400">How WealthWatch converts invisible portfolio
+                    hazards into actionable metrics.</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div
+                class="p-6 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-card hover:shadow-card-hover transition flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div
+                            class="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-900/40 border border-brand-100 dark:border-brand-800 text-brand-700 dark:text-brand-400 flex items-center justify-center">
+                            <i data-lucide="layers" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-xs font-mono font-bold text-slate-400 dark:text-slate-500">01</span>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">Fragmented Holdings</h3>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                        Shares in PSX brokers, gold in bank lockers, real estate in plot files, and cash deposits in
+                        savings accounts with zero unified return calculation.
+                    </p>
+                </div>
+                <div
+                    class="mt-6 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs font-mono text-brand-700 dark:text-brand-400 font-medium">
+                    &bull; Single unified portfolio view
+                </div>
+            </div>
+
+            <div
+                class="p-6 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-card hover:shadow-card-hover transition flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div
+                            class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-100 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+                            <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-xs font-mono font-bold text-slate-400 dark:text-slate-500">02</span>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">Unrecorded Real Estate Gain</h3>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                        Properties bought years ago sit without dated valuations. True appreciation is invisible, and
+                        portfolio net worth is perpetually underestimated.
+                    </p>
+                </div>
+                <div
+                    class="mt-6 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs font-mono text-emerald-700 dark:text-emerald-400 font-medium">
+                    &bull; Dated valuations + 90-day review alerts
+                </div>
+            </div>
+
+            <div
+                class="p-6 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-card hover:shadow-card-hover transition flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div
+                            class="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-100 dark:border-rose-800/70 text-rose-700 dark:text-rose-400 flex items-center justify-center">
+                            <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-xs font-mono font-bold text-slate-400 dark:text-slate-500">03</span>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">Catastrophic Concentration</h3>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                        Over 60% of total wealth committed to a single parcel of land or speculative stock. Risk is only
+                        discovered when the market experiences a drawdown.
+                    </p>
+                </div>
+                <div
+                    class="mt-6 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs font-mono text-rose-700 dark:text-rose-400 font-medium">
+                    &bull; HHI score penalty for &gt;20% single holdings
+                </div>
+            </div>
+
+            <div
+                class="p-6 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-card hover:shadow-card-hover transition flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div
+                            class="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950/60 border border-sky-100 dark:border-sky-800/70 text-sky-700 dark:text-sky-400 flex items-center justify-center">
+                            <i data-lucide="droplets" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-xs font-mono font-bold text-slate-400 dark:text-slate-500">04</span>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">Illiquid Asset Lockup</h3>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                        Wealth is predominantly locked in illiquid property. In sudden liquidity events, investors face
+                        severe distressed discounts to raise cash.
+                    </p>
+                </div>
+                <div
+                    class="mt-6 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs font-mono text-sky-700 dark:text-sky-400 font-medium">
+                    &bull; 50% target liquid buffer tracking
+                </div>
+            </div>
+
+            <div
+                class="p-6 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-card hover:shadow-card-hover transition flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div
+                            class="w-10 h-10 rounded-xl bg-gold-50 dark:bg-amber-950/60 border border-gold-200 dark:border-amber-800/70 text-gold-600 dark:text-gold-400 flex items-center justify-center">
+                            <i data-lucide="trending-down" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-xs font-mono font-bold text-slate-400 dark:text-slate-500">05</span>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">Hidden Decay</h3>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                        Holdings yielding 0% income or suffering continuous unrealized loss are concealed behind strong
+                        overall portfolio totals.
+                    </p>
+                </div>
+                <div
+                    class="mt-6 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs font-mono text-gold-700 dark:text-gold-400 font-medium">
+                    &bull; Automatic status flags: Healthy, Watch, Weak
+                </div>
+            </div>
+
+            <div id="methodology"
+                class="p-6 bg-gradient-to-br from-navy-900 to-brand-900 dark:from-slate-800 dark:to-brand-900 text-white border border-navy-800 dark:border-slate-700 rounded-2xl shadow-md flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-[11px] font-mono text-gold-400 uppercase tracking-wider font-semibold">The
+                            Core Synthesis</span>
+                        <i data-lucide="cpu" class="w-5 h-5 text-blue-300"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-white">The Asset Health Score</h3>
+                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+                        Combining Profitability (25%), Diversification (20%), Liquidity (15%), Risk (15%), Growth (15%),
+                        and Income (10%).
+                    </p>
+                </div>
+                <div class="mt-6 pt-3 border-t border-white/10 text-xs font-mono text-emerald-300">
+                    &bull; Mathematically verifiable &amp; reproducible
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Institutional Coverage Grid -->
+    <section id="instruments"
+        class="p-8 sm:p-10 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-card space-y-8">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <div>
+                <span
+                    class="text-xs font-mono text-brand-700 dark:text-brand-400 uppercase tracking-widest font-semibold">Multi-Table
+                    Asset Coverage</span>
+                <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">Supported Physical &amp;
+                    Financial Instruments</h2>
+            </div>
+            <span
+                class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">PKR
+                BASE CONVERSION</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div
+                class="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 hover:border-brand-300 dark:hover:border-brand-500 hover:bg-white dark:hover:bg-slate-800 transition">
+                <i data-lucide="candlestick-chart" class="w-5 h-5 text-brand-700 dark:text-brand-400 mb-3"></i>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Equities &amp; PSX</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Listed shares, closing prices, and FIFO
+                    gains.</p>
+            </div>
+            <div
+                class="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 hover:border-gold-400 dark:hover:border-gold-400 hover:bg-white dark:hover:bg-slate-800 transition">
+                <i data-lucide="coins" class="w-5 h-5 text-gold-600 dark:text-gold-400 mb-3"></i>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Gold &amp; Bullion</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tolas and grams tracking with liquid status.
+                </p>
+            </div>
+            <div
+                class="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 hover:border-emerald-300 dark:hover:border-emerald-500 hover:bg-white dark:hover:bg-slate-800 transition">
+                <i data-lucide="building-2" class="w-5 h-5 text-emerald-700 dark:text-emerald-400 mb-3"></i>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Land &amp; Plots</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Marlas, kanals, and acres with dated
+                    valuations.</p>
+            </div>
+            <div
+                class="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 hover:border-sky-300 dark:hover:border-sky-500 hover:bg-white dark:hover:bg-slate-800 transition">
+                <i data-lucide="landmark" class="w-5 h-5 text-sky-700 dark:text-sky-400 mb-3"></i>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Cash &amp; Savings</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Bank deposits, money markets, interest
+                    yields.</p>
+            </div>
+            <div
+                class="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 hover:border-brand-300 dark:hover:border-brand-500 hover:bg-white dark:hover:bg-slate-800 transition">
+                <i data-lucide="briefcase" class="w-5 h-5 text-brand-700 dark:text-brand-400 mb-3"></i>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Mutual Funds</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">ETFs, mutual fund units, and published NAVs.
+                </p>
+            </div>
+            <div
+                class="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 hover:border-indigo-300 dark:hover:border-indigo-500 hover:bg-white dark:hover:bg-slate-800 transition">
+                <i data-lucide="file-badge" class="w-5 h-5 text-indigo-700 dark:text-indigo-400 mb-3"></i>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Fixed Income</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">PIBs, Treasury Bills, and Sukuk bonds.</p>
+            </div>
+            <div
+                class="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 hover:border-slate-300 dark:hover:border-slate-500 hover:bg-white dark:hover:bg-slate-800 transition">
+                <i data-lucide="car" class="w-5 h-5 text-slate-700 dark:text-slate-300 mb-3"></i>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Physical Assets</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Depreciating assets &amp; custom holdings.
+                </p>
+            </div>
+            <div
+                class="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 hover:border-emerald-300 dark:hover:border-emerald-500 hover:bg-white dark:hover:bg-slate-800 transition">
+                <i data-lucide="file-text" class="w-5 h-5 text-emerald-700 dark:text-emerald-400 mb-3"></i>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Executive Statements</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">PDF portfolio health reports and CSV exports.
+                </p>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

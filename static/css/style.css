@@ -1,1 +1,93 @@
-/* AHMS Custom CSS styles */
+/* WealthWatch Design System Utilities (UI/UX Pro Max) */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Unified styling for Django-rendered form controls inside .ww-form */
+.ww-form input[type="text"],
+.ww-form input[type="email"],
+.ww-form input[type="password"],
+.ww-form input[type="number"],
+.ww-form input[type="date"],
+.ww-form input[type="url"],
+.ww-form select,
+.ww-form textarea {
+    width: 100%;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.75rem;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: #0f172a;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.ww-form input::placeholder,
+.ww-form textarea::placeholder {
+    color: #94a3b8;
+}
+
+.ww-form input:focus,
+.ww-form select:focus,
+.ww-form textarea:focus {
+    outline: none;
+    border-color: #1e40af;
+    box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.14);
+}
+
+.ww-form textarea {
+    min-height: 5.5rem;
+    resize: vertical;
+}
+
+/* Dark mode form controls */
+html.dark .ww-form input[type="text"],
+html.dark .ww-form input[type="email"],
+html.dark .ww-form input[type="password"],
+html.dark .ww-form input[type="number"],
+html.dark .ww-form input[type="date"],
+html.dark .ww-form input[type="url"],
+html.dark .ww-form select,
+html.dark .ww-form textarea {
+    background-color: #090f1d;
+    border-color: #334155;
+    color: #f8fafc;
+    color-scheme: dark;
+}
+
+html.dark .ww-form input::placeholder,
+html.dark .ww-form textarea::placeholder {
+    color: #64748b;
+}
+
+html.dark .ww-form input:focus,
+html.dark .ww-form select:focus,
+html.dark .ww-form textarea:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+}
+
+/* Subtle dot grid background for dark/accent showcases */
+.bg-dot-grid {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+.bg-dot-grid-dark {
+    background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+html.dark .bg-dot-grid-dark {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+}

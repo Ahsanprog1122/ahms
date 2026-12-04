@@ -1,9 +1,10 @@
 """Django settings for AHMS project.
 
-Loaded securely via python-dotenv.
+Loaded securely via python-dotenv and settings.local.json.
 """
 
 import os
+import json
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -18,7 +19,9 @@ SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-dev-fallback-key-ahms-syst
 
 DEBUG = os.getenv("DEBUG", "True").lower() in ("true", "1", "yes")
 
-ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
+ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1,testserver,localhost:8000").split(",") if h.strip()]
+if "testserver" not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append("testserver")
 
 # Application definition
 INSTALLED_APPS = [
@@ -28,6 +31,13 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "rest_framework",
+    # Django Allauth for Google Authentication
+    "django.contrib.sites",
+    "allauth",
+    "allauth.account",
+    "allauth.socialaccount",
+    "allauth.socialaccount.providers.google",
     # AHMS Applications
     "accounts.apps.AccountsConfig",
     "portfolio.apps.PortfolioConfig",
@@ -43,6 +53,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Allauth middleware
+    "allauth.account.middleware.AccountMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -64,13 +76,33 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# Database
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+# Database configuration - PostgreSQL ONLY via Neon.tech
+# SQLite is NOT allowed - must use PostgreSQL
+
+# Try DATABASE_URL first (from .env or Neon deployment)
+DATABASE_URL = os.getenv("DATABASE_URL", "")
+
+if DATABASE_URL:
+    import dj_database_url
+    DATABASES = {
+        "default": dj_database_url.parse(DATABASE_URL, conn_max_age=0)
     }
-}
+else:
+    # Fallback to individual env vars
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.getenv("POSTGRES_DB", "ahms"),
+            "USER": os.getenv("POSTGRES_USER", "neon_user"),
+            "PASSWORD": os.getenv("POSTGRES_PASSWORD", ""),
+            "HOST": os.getenv("POSTGRES_HOST", "ep-gentle-moon-a1b2c3d4.us-east-1.aws.neon.tech"),
+            "PORT": os.getenv("POSTGRES_PORT", "5432"),
+            "OPTIONS": {
+                "sslmode": "require",
+                "connect_timeout": "10",
+            }
+        }
+    }
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -105,8 +137,71 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
 
+# Authentication backends for Google OAuth
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
+    "allauth.account.auth_backends.AuthenticationBackend",
+]
+
 # Base Currency
 BASE_CURRENCY = os.getenv("BASE_CURRENCY", "PKR")
 
 # Email backend (console for development/testing password reset)
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = "AHMS <noreply@ahms.local>"
+
+# Django Allauth Configuration
+SITE_ID = 1
+
+# Modern allauth settings (Django 6.x compatible)
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
+ACCOUNT_EMAIL_VERIFICATION = "mandatory"
+ACCOUNT_USER_MODEL = "auth.user"
+ACCOUNT_ADAPTER = "allauth.account.adapter.DefaultAccountAdapter"
+ACCOUNT_FORMS = {
+    "login": "allauth.account.forms.LoginForm",
+    "signup": "allauth.account.forms.SignupForm",
+}
+
+# Social Account Settings
+SOCIALACCOUNT_AUTO_SIGNUP = True
+SOCIALACCOUNT_REAUTH_RATELIMIT = "https://perma.allauth.com/socialaccount.reauth.ratelimit"
+# Skip email login form - go directly to social provider
+SOCIALACCOUNT_LOGIN_ON_GET = True
+# Skip email field on social account forms
+ACCOUNT_SOCIALACCOUNT_ON_SIGNUP = True
+
+# Google OAuth Provider Settings with environment variables
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
+GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
+
+# Ensure CLIENT_ID is not empty for Google provider registration
+# (empty string will cause auth to fail, which is the expected behavior)
+if not GOOGLE_CLIENT_ID or not GOOGLE_CLIENT_SECRET:
+    import warnings
+    warnings.warn(
+        "Google OAuth credentials not fully configured. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in your .env file. "
+        "See reference/GOOGLE_OAUTH_SETUP.md for instructions.",
+        UserWarning
+    )
+
+SOCIALACCOUNT_PROVIDERS = {
+    "google": {
+        "CLIENT_ID": GOOGLE_CLIENT_ID,
+        "SECRET": GOOGLE_CLIENT_SECRET,
+        "SCOPE": [
+            "profile",
+            "email",
+        ],
+        "AUTH_PARAMS": {
+            "access_type": "online"
+        },
+        "INIT_PARAMS": {
+            "origin": "https://accounts.google.com",
+        },
+        "MIGRATION_STATES": ["DEFAULT"],
+        # Automatically associate social accounts with existing users
+        "AUTO_SIGNUP": True,
+    }
+}

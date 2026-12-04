@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="wwArc" x1="8" y1="54" x2="52" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E40AF"/>
+      <stop offset="60%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="wwLeft" x1="15" y1="22" x2="32" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#1E40AF"/>
+    </linearGradient>
+    <linearGradient id="wwRight" x1="31" y1="44" x2="50" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#FBBF24"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Smooth Open Precision Chronometer Arc -->
+  <path d="M42.8 10.6A24 24 0 1 0 55.6 35.8"
+        stroke="url(#wwArc)"
+        stroke-width="4.4"
+        stroke-linecap="round"/>
+
+  <!-- Sculpted "W" Left Anchor (Wealth Foundation) -->
+  <path d="M16.5 23.5L24.5 43L32 28.5"
+        stroke="url(#wwLeft)"
+        stroke-width="5.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+
+  <!-- Sculpted "W" Rising Growth / Health Pulse Wing -->
+  <path d="M32 28.5L39.5 43L48.6 22.2"
+        stroke="url(#wwRight)"
+        stroke-width="5.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+
+  <!-- Live Health Signal Beacon -->
+  <circle cx="52.2" cy="14.6" r="4.4" fill="#10B981"/>
+</svg>

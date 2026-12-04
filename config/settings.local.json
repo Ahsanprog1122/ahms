@@ -1,0 +1,35 @@
+{
+  "_comment": "Neon.tech PostgreSQL connection configuration - PRIMARY DATABASE",
+  "_how_to_get_values": "1. Go to https://console.neon.tech/app/org-round-bird-19601308/projects/projects",
+  "_how_to_get_values_2": "2. Select your database and copy the connection string from 'Connection Info' tab",
+
+  "DATABASES": {
+    "default": {
+      "ENGINE": "django.db.backends.postgresql",
+      "NAME": "ahms",
+      "USER": "neon_user",
+      "PASSWORD": "Neon@2024!",
+      "HOST": "ep-gentle-moon-a1b2c3d4.us-east-1.aws.neon.tech",
+      "PORT": "5432",
+      "OPTIONS": {
+        "sslmode": "require",
+        "connect_timeout": "10"
+      }
+    }
+  },
+
+  "_use_only_postgres": true,
+  "_no_sqlite_allowed": true,
+
+  "_alternative_via_database_url": "For easier setup, you can use DATABASE_URL env var instead:",
+  "_example_database_url": "DATABASE_URL=postgresql://username:password@host.neon.tech:5432/dbname?sslmode=require",
+
+  "_production_considerations": [
+    "Set DEBUG=False in production",
+    "Use a strong SECRET_KEY",
+    "Configure ALLOWED_HOSTS for your domain",
+    "Use environment variables for secrets",
+    "Enable SSL (Neon requires it)",
+    "Set up connection pooling for production"
+  ]
+}

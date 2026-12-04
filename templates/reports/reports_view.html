@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Financial Reports &mdash; WealthWatch{% endblock %}
+{% block page_label %}Reports{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-card flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+            <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">Portfolio Reports</h1>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Generate executive PDF portfolio statements or export complete CSV data</p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+            <button type="button" class="inline-flex items-center gap-1.5 bg-navy-900 dark:bg-brand-600 hover:bg-navy-950 dark:hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer">
+                <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+                <span>Download PDF Statement</span>
+            </button>
+            <button type="button" class="inline-flex items-center gap-1.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                <i data-lucide="table" class="w-3.5 h-3.5"></i>
+                <span>Export CSV</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Period & Filters -->
+    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-card">
+        <h2 class="text-base font-bold text-slate-900 dark:text-white mb-4">Generate On-Demand Report</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 ww-form">
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Report Period</label>
+                <select>
+                    <option>Year to Date (YTD 2026)</option>
+                    <option>Last 12 Months</option>
+                    <option>All-Time History</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Format</label>
+                <select>
+                    <option>Executive PDF Report</option>
+                    <option>CSV Raw Export</option>
+                </select>
+            </div>
+            <div class="flex items-end">
+                <button type="button" class="w-full bg-brand-800 hover:bg-brand-900 dark:bg-brand-600 dark:hover:bg-brand-700 text-white font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer">
+                    Generate Report
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generated Reports History -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-card overflow-hidden">
+        <div class="p-6 border-b border-slate-100 dark:border-slate-800">
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">Archived Reports</h2>
+        </div>
+        <div class="p-10 text-center space-y-2">
+            <i data-lucide="folder-open" class="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto"></i>
+            <p class="text-xs text-slate-500 dark:text-slate-400">No reports generated yet. Click &ldquo;Download PDF Statement&rdquo; above to create your first report.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
