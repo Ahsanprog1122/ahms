@@ -1,8 +1,9 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
   "builds": [
     {
-      "src": "api/server.py",
+      "src": "api/index.py",
       "use": "@vercel/python",
       "config": {
         "maxLambdaSize": "50mb",
@@ -21,18 +22,16 @@
     },
     {
       "src": "/(.*)",
-      "dest": "/api/server.py"
+      "dest": "/api/index.py"
     }
   ],
   "functions": {
-    "api/server.py": {
+    "api/index.py": {
       "runtime": "python3.11",
       "maxDuration": 30
     }
   },
   "env": {
     "DJANGO_SETTINGS_MODULE": "config.settings_production"
-  },
-  "crons": [],
-  "regions": []
+  }
 }

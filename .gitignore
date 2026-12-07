@@ -43,3 +43,6 @@ staticfiles/
 media/
 .neon
 node_modules/
+
+.vercel
+.env*
