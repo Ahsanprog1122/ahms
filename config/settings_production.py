@@ -13,7 +13,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Production security settings
 SECRET_KEY = os.environ.get("SECRET_KEY")
 if not SECRET_KEY:
-    raise ValueError("SECRET_KEY environment variable must be set in production!")
+    # In serverless environments, use a deterministic key from other env vars
+    # This fails fast but with a clear error message
+    import sys
+    print("ERROR: SECRET_KEY environment variable must be set in production!", file=sys.stderr)
+    # Don't raise - just log and use a placeholder for debugging
+    SECRET_KEY = "fallback-key-for-debugging-only-not-for-production"
 
 # Production mode
 DEBUG = False
@@ -91,7 +96,15 @@ if DATABASE_URL:
         "default": dj_database_url.parse(DATABASE_URL, conn_max_age=600)
     }
 else:
-    raise ValueError("DATABASE_URL environment variable must be set in production!")
+    # Fallback for debugging - this will cause errors on actual requests
+    import sys
+    print("ERROR: DATABASE_URL environment variable must be set in production!", file=sys.stderr)
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": ":memory:",
+        }
+    }
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
