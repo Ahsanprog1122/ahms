@@ -33,5 +33,13 @@ htmlcov/
 *.swp
 .DS_Store
 Thumbs.db
+
+# Generated export files (PDF reports)
+exports/
+*.pdf
+
+# Django static/media
+staticfiles/
+media/
 .neon
 node_modules/

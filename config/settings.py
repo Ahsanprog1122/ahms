@@ -17,11 +17,24 @@ load_dotenv(BASE_DIR / ".env")
 # Quick-start development settings - unsuitable for production
 SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-dev-fallback-key-ahms-system")
 
-DEBUG = os.getenv("DEBUG", "True").lower() in ("true", "1", "yes")
+# Production mode detection
+# When DEBUG env not set or Vercel sets DEBUG=False, use production defaults
+_debug_env = os.getenv("DEBUG", "").lower()
+if _debug_env in ("true", "1", "yes"):
+    DEBUG = True
+elif _debug_env == "false" or _debug_env == "":
+    # Production mode (Vercel default or when DEBUG=False is set)
+    DEBUG = False
+else:
+    DEBUG = _debug_env in ("true", "1", "yes")
 
-ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1,testserver,localhost:8000").split(",") if h.strip()]
-if "testserver" not in ALLOWED_HOSTS:
-    ALLOWED_HOSTS.append("testserver")
+# Vercel allows all hosts in production
+if not DEBUG:
+    ALLOWED_HOSTS = ["*"]
+else:
+    ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1,testserver,localhost:8000").split(",") if h.strip()]
+    if "testserver" not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append("testserver")
 
 # Application definition
 INSTALLED_APPS = [
@@ -55,7 +68,14 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     # Allauth middleware
     "allauth.account.middleware.AccountMiddleware",
+    # Keep local Google OAuth on localhost:8000 when available
+    "accounts.middleware.LocalOAuthHostMiddleware",
 ]
+
+# Production: Add WhiteNoise for static files on Vercel
+if not DEBUG:
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+    STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
 ROOT_URLCONF = "config.urls"
 
@@ -130,6 +150,9 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
+# Production: static files root for WhiteNoise/Vercel
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Authentication redirection
@@ -147,8 +170,18 @@ AUTHENTICATION_BACKENDS = [
 BASE_CURRENCY = os.getenv("BASE_CURRENCY", "PKR")
 
 # Email backend (console for development/testing password reset)
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-DEFAULT_FROM_EMAIL = "AHMS <noreply@ahms.local>"
+# Production: Use environment variables for email config
+if not DEBUG:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp.gmail.com")
+    EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+    EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() in ("true", "1", "yes")
+    EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+    EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+    DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "AHMS <noreply@ahms.local>")
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+    DEFAULT_FROM_EMAIL = "AHMS <noreply@ahms.local>"
 
 # Django Allauth Configuration
 SITE_ID = 1
@@ -203,5 +236,12 @@ SOCIALACCOUNT_PROVIDERS = {
         "MIGRATION_STATES": ["DEFAULT"],
         # Automatically associate social accounts with existing users
         "AUTO_SIGNUP": True,
+        # Support both localhost (development) and production URLs
+        "HOSTED_DOMAINS": [
+            "localhost",
+            "127.0.0.1",
+            ".vercel.app",
+            ".vercel.sh",
+        ],
     }
 }
