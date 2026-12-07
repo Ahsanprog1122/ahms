@@ -17,10 +17,13 @@
 2. **templates/accounts/login.html** - Google OAuth button added:
    - URL: `google_login` → `/accounts/google/login/`
    - Inline SVG Google button with official blue colors
+   - Two-column layout with branding, theme toggle, auth form, and visual showcase panel
 
 3. **templates/accounts/signup.html** - Google OAuth button updated:
    - URL: `google_login` → `/accounts/google/login/`
    - Allauth handles both login and signup automatically
+   - **Visually synchronized with login.html** - same two-column layout, gradient sidebar, and showcase panel
+   - Uses Django allauth form iterator for dynamic field rendering
 
 4. **config/urls.py** - Allauth URLs included:
    - `path("accounts/", include("allauth.urls"))`

@@ -12,53 +12,224 @@
             <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Generate executive PDF portfolio statements or export complete CSV data</p>
         </div>
         <div class="flex flex-wrap gap-2.5">
-            <button type="button" class="inline-flex items-center gap-1.5 bg-navy-900 dark:bg-brand-600 hover:bg-navy-950 dark:hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer">
+            <button type="button"
+                    onclick="generateAndDownload('pdf', 'all', this)"
+                    class="inline-flex items-center gap-1.5 bg-navy-900 dark:bg-brand-600 hover:bg-navy-950 dark:hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer disabled:opacity-60">
                 <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
                 <span>Download PDF Statement</span>
             </button>
-            <button type="button" class="inline-flex items-center gap-1.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+            <button type="button"
+                    onclick="generateAndDownload('csv', 'all', this)"
+                    class="inline-flex items-center gap-1.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 transition cursor-pointer disabled:opacity-60">
                 <i data-lucide="table" class="w-3.5 h-3.5"></i>
                 <span>Export CSV</span>
             </button>
         </div>
     </div>
 
+    <!-- Status Banner -->
+    <div id="report-feedback" class="hidden p-3.5 rounded-xl text-xs font-medium border"></div>
+
     <!-- Period & Filters -->
     <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-card">
         <h2 class="text-base font-bold text-slate-900 dark:text-white mb-4">Generate On-Demand Report</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 ww-form">
+        <form method="post" action="{% url 'reports_view' %}" onsubmit="handleFormGenerate(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-4 ww-form">
+            {% csrf_token %}
             <div>
-                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Report Period</label>
-                <select>
-                    <option>Year to Date (YTD 2026)</option>
-                    <option>Last 12 Months</option>
-                    <option>All-Time History</option>
+                <label for="report-period" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Report Period</label>
+                <select id="report-period" name="period">
+                    {% for value, label in period_choices %}
+                        <option value="{{ value }}">{{ label }}</option>
+                    {% endfor %}
                 </select>
             </div>
             <div>
-                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Format</label>
-                <select>
-                    <option>Executive PDF Report</option>
-                    <option>CSV Raw Export</option>
+                <label for="report-format" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Format</label>
+                <select id="report-format" name="report_type">
+                    <option value="pdf">Executive PDF Report</option>
+                    <option value="csv">CSV Raw Export</option>
                 </select>
             </div>
             <div class="flex items-end">
-                <button type="button" class="w-full bg-brand-800 hover:bg-brand-900 dark:bg-brand-600 dark:hover:bg-brand-700 text-white font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer">
-                    Generate Report
+                <button type="submit" id="generate-submit-btn"
+                        class="w-full bg-brand-800 hover:bg-brand-900 dark:bg-brand-600 dark:hover:bg-brand-700 text-white font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>Generate &amp; Download</span>
                 </button>
             </div>
-        </div>
+        </form>
     </div>
 
     <!-- Generated Reports History -->
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-card overflow-hidden">
-        <div class="p-6 border-b border-slate-100 dark:border-slate-800">
+        <div class="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
             <h2 class="text-base font-bold text-slate-900 dark:text-white">Archived Reports</h2>
+            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">{{ archived_reports|length }} archived</span>
         </div>
-        <div class="p-10 text-center space-y-2">
-            <i data-lucide="folder-open" class="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto"></i>
-            <p class="text-xs text-slate-500 dark:text-slate-400">No reports generated yet. Click &ldquo;Download PDF Statement&rdquo; above to create your first report.</p>
-        </div>
+
+        {% if archived_reports %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                    <thead class="bg-slate-50/80 dark:bg-slate-800/50 text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <tr>
+                            <th class="px-6 py-3.5 text-left font-semibold">Report</th>
+                            <th class="px-6 py-3.5 text-left font-semibold">Format</th>
+                            <th class="px-6 py-3.5 text-left font-semibold">Generated</th>
+                            <th class="px-6 py-3.5 text-right font-semibold">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                        {% for rep in archived_reports %}
+                        <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition">
+                            <td class="px-6 py-4">
+                                <div class="font-semibold text-slate-900 dark:text-white">{{ rep.title }}</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">{{ rep.portfolio.name }}</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                {% if rep.report_type == 'pdf' %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 border border-brand-200/70 dark:border-brand-700/60">
+                                        PDF
+                                    </span>
+                                {% else %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">
+                                        CSV
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-xs font-mono text-slate-600 dark:text-slate-300">
+                                {{ rep.generated_at|date:"Y-m-d H:i" }}
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <div class="inline-flex items-center justify-end gap-2">
+                                    <a href="{% url 'report_download' rep.id %}"
+                                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-navy-900 dark:bg-brand-600 hover:bg-navy-950 dark:hover:bg-brand-700 text-white text-xs font-semibold transition cursor-pointer">
+                                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                        <span>Download</span>
+                                    </a>
+                                    <form method="post" action="{% url 'report_delete' rep.id %}" class="inline">
+                                        {% csrf_token %}
+                                        <button type="submit"
+                                                onclick="return confirm('Delete this archived report?')"
+                                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 border border-slate-200 dark:border-slate-700 text-xs font-medium transition cursor-pointer"
+                                                title="Delete archived report">
+                                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="p-10 text-center space-y-2">
+                <i data-lucide="folder-open" class="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto"></i>
+                <p class="text-xs text-slate-500 dark:text-slate-400">No reports generated yet. Click &ldquo;Download PDF Statement&rdquo; above to create your first report.</p>
+            </div>
+        {% endif %}
     </div>
 </div>
+
+<script>
+    function getCookie(name) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(';').shift();
+        return '';
+    }
+
+    function showFeedback(message, isError) {
+        const box = document.getElementById('report-feedback');
+        if (!box) return;
+        box.textContent = message;
+        box.classList.remove(
+            'hidden',
+            'bg-emerald-50', 'text-emerald-800', 'border-emerald-200',
+            'dark:bg-emerald-950/60', 'dark:text-emerald-200', 'dark:border-emerald-800',
+            'bg-rose-50', 'text-rose-800', 'border-rose-200',
+            'dark:bg-rose-950/60', 'dark:text-rose-200', 'dark:border-rose-800'
+        );
+        if (isError) {
+            box.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200', 'dark:bg-rose-950/60', 'dark:text-rose-200', 'dark:border-rose-800');
+        } else {
+            box.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'dark:bg-emerald-950/60', 'dark:text-emerald-200', 'dark:border-emerald-800');
+        }
+    }
+
+    function extractFilename(disposition, fallbackName) {
+        if (!disposition) return fallbackName;
+        const match = /filename="?([^";]+)"?/i.exec(disposition);
+        return match ? match[1] : fallbackName;
+    }
+
+    async function generateAndDownload(reportType, period, btnEl) {
+        const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value || getCookie('csrftoken');
+        const originalHtml = btnEl ? btnEl.innerHTML : '';
+        if (btnEl) {
+            btnEl.disabled = true;
+            btnEl.innerHTML = '<span>Generating...</span>';
+        }
+
+        try {
+            const response = await fetch("{% url 'api_report_generate' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken,
+                },
+                body: JSON.stringify({
+                    report_type: reportType,
+                    period: period || 'all',
+                    mode: 'download',
+                }),
+            });
+
+            if (!response.ok) {
+                let errMsg = 'Failed to generate report.';
+                try {
+                    const data = await response.json();
+                    if (data.error) errMsg = data.error;
+                } catch (_) {}
+                showFeedback(errMsg, true);
+                return;
+            }
+
+            const blob = await response.blob();
+            const filename = extractFilename(
+                response.headers.get('Content-Disposition'),
+                `wealthwatch_report.${reportType}`
+            );
+
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            a.remove();
+
+            showFeedback(`Report "${filename}" generated and downloaded.`, false);
+            setTimeout(() => window.location.reload(), 600);
+        } catch (err) {
+            showFeedback('Network error while generating report. Please try again.', true);
+        } finally {
+            if (btnEl) {
+                btnEl.disabled = false;
+                btnEl.innerHTML = originalHtml;
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            }
+        }
+    }
+
+    function handleFormGenerate(event) {
+        event.preventDefault();
+        const period = document.getElementById('report-period')?.value || 'all';
+        const format = document.getElementById('report-format')?.value || 'pdf';
+        const btn = document.getElementById('generate-submit-btn');
+        generateAndDownload(format, period, btn);
+    }
+</script>
 {% endblock %}

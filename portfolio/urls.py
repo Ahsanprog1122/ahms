@@ -19,7 +19,10 @@ urlpatterns = [
     path("health-score/", views.health_score_detail_view, name="health_score_detail"),
     path("alerts/", views.alerts_list_view, name="alerts_list"),
     path("reports/", views.reports_view, name="reports_view"),
+    path("reports/<int:report_id>/download/", views.report_download_view, name="report_download"),
+    path("reports/<int:report_id>/delete/", views.report_delete_view, name="report_delete"),
     path("settings/", views.settings_view, name="settings_view"),
+    path("settings/export/", views.settings_export_view, name="settings_export"),
     # API endpoints
     path("api/health/", PortfolioHealthAPIView.as_view(), name="api_portfolio_health"),
     path("api/assets/<int:asset_id>/history/", AssetValuationHistoryAPIView.as_view(), name="api_asset_history"),

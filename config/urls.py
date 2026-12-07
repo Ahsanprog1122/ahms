@@ -4,8 +4,11 @@ from django.contrib import admin
 from django.urls import path, include
 from django.shortcuts import render
 
+
 def landing_page_view(request):
+    """Public marketing landing page."""
     return render(request, "landing.html")
+
 
 urlpatterns = [
     path("admin/", admin.site.urls),
