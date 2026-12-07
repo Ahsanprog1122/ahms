@@ -2,7 +2,7 @@
   "version": 2,
   "builds": [
     {
-      "src": "api/index.py",
+      "src": "api/server.py",
       "use": "@vercel/python",
       "config": {
         "maxLambdaSize": "50mb",
@@ -21,17 +21,17 @@
     },
     {
       "src": "/(.*)",
-      "dest": "/api/index.py"
+      "dest": "/api/server.py"
     }
   ],
   "functions": {
-    "api/index.py": {
+    "api/server.py": {
       "runtime": "python3.11",
-      "maxDuration": 10
+      "maxDuration": 30
     }
   },
   "env": {
-    "DJANGO_SETTINGS_MODULE": "config.settings"
+    "DJANGO_SETTINGS_MODULE": "config.settings_production"
   },
   "crons": [],
   "regions": []
