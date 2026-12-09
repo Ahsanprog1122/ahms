@@ -1,0 +1,409 @@
+{
+  "project": "AHMS - Asset Health Management System",
+  "exports_version": "1.0.0",
+  "generated_at": "2026-12-07",
+  "summary": {
+    "total_files_documented": 25,
+    "total_import_statements": 180,
+    "database_connections": 2,
+    "market_providers": 6,
+    "analytics_modules": 5
+  },
+  "database_configurations": {
+    "production": {
+      "file": "config/settings_production.py",
+      "lines": "89-107",
+      "import": "import dj_database_url",
+      "key": "DATABASE_URL",
+      "pattern": "dj_database_url.parse(DATABASE_URL, conn_max_age=600)"
+    },
+    "development": {
+      "file": "config/settings.py",
+      "lines": "1-150",
+      "engine": "django.db.backends.sqlite3",
+      "name": "BASE_DIR / 'db.sqlite3'"
+    }
+  },
+  "core_imports": {
+    "portfolio_models": {
+      "file": "portfolio/models.py",
+      "django_imports": [
+        "from django.db import models",
+        "from django.contrib.auth.models import User",
+        "from django.core.validators import MinValueValidator, MaxValueValidator"
+      ],
+      "stdlib_imports": [
+        "from datetime import date, datetime",
+        "import uuid"
+      ],
+      "third_party": [],
+      "key_classes": [
+        "Portfolio",
+        "Asset",
+        "Stock",
+        "Bond",
+        "Fund",
+        "CashAccount",
+        "Gold",
+        "RealEstate",
+        "AssetValuation",
+        "Transaction",
+        "Income",
+        "HealthAssessment",
+        "Alert",
+        "MarketPriceSnapshot"
+      ]
+    },
+    "analytics_base": {
+      "file": "analytics/base.py",
+      "django_imports": [],
+      "stdlib_imports": [
+        "from abc import ABC, abstractmethod",
+        "from dataclasses import dataclass, field",
+        "from datetime import date",
+        "from decimal import Decimal",
+        "from typing import List, Optional",
+        "from enum import Enum"
+      ],
+      "third_party": [],
+      "key_classes": [
+        "Asset",
+        "FinancialAsset",
+        "PhysicalAsset",
+        "AssetValuation",
+        "Transaction",
+        "IncomeRecord",
+        "Dividend",
+        "InterestIncome",
+        "RentalIncome"
+      ]
+    },
+    "analytics_assets": {
+      "file": "analytics/assets.py",
+      "django_imports": [],
+      "stdlib_imports": [
+        "from .base import Asset, FinancialAsset, PhysicalAsset",
+        "from .base import AssetValuation, Transaction, IncomeRecord",
+        "from .base import Dividend, InterestIncome, RentalIncome",
+        "from datetime import date",
+        "from decimal import Decimal",
+        "from typing import Optional, Dict, List",
+        "from .analyzers import FinancialAnalyzer"
+      ],
+      "key_classes": [
+        "Stock",
+        "Bond",
+        "MutualFund",
+        "CashAsset",
+        "Gold",
+        "RealEstate",
+        "Land"
+      ]
+    },
+    "analytics_evaluator": {
+      "file": "analytics/evaluator.py",
+      "stdlib_imports": [
+        "from dataclasses import dataclass",
+        "from datetime import date",
+        "from decimal import Decimal",
+        "from typing import List, Optional, Protocol, Dict",
+        "from .base import Asset, Portfolio, AssetValuation",
+        "from .analyzers import FinancialAnalyzer, RiskAnalyzer"
+      ],
+      "key_classes": [
+        "ScoreSettings",
+        "HealthScoreResult",
+        "AssetHealthEvaluator",
+        "Band"
+      ]
+    },
+    "analytics_analyzers": {
+      "file": "analytics/analyzers.py",
+      "stdlib_imports": [
+        "from decimal import Decimal",
+        "from datetime import date",
+        "from typing import Dict, List, Optional, Protocol",
+        "from .base import Asset, AssetValuation"
+      ],
+      "key_classes": [
+        "FinancialAnalyzer",
+        "ROIAnalyzer",
+        "CAGRAnalyzer",
+        "FIFOAnalyzer",
+        "RiskAnalyzer",
+        "HHIAnalyzer"
+      ]
+    },
+    "portfolio_bridge": {
+      "file": "portfolio/bridge.py",
+      "django_imports": [
+        "from django.db.models import Prefetch",
+        "from django.core.exceptions import ObjectDoesNotExist"
+      ],
+      "stdlib_imports": [
+        "from typing import Tuple, List, Dict, Any, Optional",
+        "from decimal import Decimal"
+      ],
+      "project_imports": [
+        "from .models import Portfolio, Asset, Stock, Bond, Fund, CashAccount, Gold, RealEstate, AssetValuation, Income, HealthAssessment, Alert",
+        "from analytics.portfolio import Portfolio as AnalyticsPortfolio",
+        "from analytics.assets import Stock as AnalyticsStock, Bond as AnalyticsBond, Fund as AnalyticsFund, CashAsset, Gold as AnalyticsGold, RealEstate as AnalyticsRealEstate, Land as AnalyticsLand",
+        "from analytics.evaluator import AssetHealthEvaluator, HealthScoreResult"
+      ],
+      "key_classes": [
+        "PortfolioAnalyticsBridge"
+      ]
+    },
+    "market_sync": {
+      "file": "portfolio/market_sync.py",
+      "django_imports": [
+        "from django.utils import timezone",
+        "from django.db import transaction"
+      ],
+      "stdlib_imports": [
+        "from typing import Dict, List, Optional, Tuple, Type",
+        "from datetime import datetime, date, timedelta"
+      ],
+      "project_imports": [
+        "from .models import MarketPriceSnapshot, AssetPriceMapping, SyncJobLog, Asset, Stock, Bond, Fund, CashAccount, Gold, RealEstate",
+        "from .market_providers.base import MarketDataProviderBase, PriceQuote"
+      ],
+      "third_party": [
+        "import requests",
+        "import json",
+        "import logging"
+      ],
+      "key_classes": [
+        "MarketDataSyncResult",
+        "PakistaniMarketDataFetcher",
+        "MarketDataService"
+      ]
+    },
+    "market_providers": {
+      "base": {
+        "file": "portfolio/market_providers/base.py",
+        "stdlib_imports": [
+          "from dataclasses import dataclass",
+          "from datetime import datetime",
+          "from typing import Optional, Dict, Any, List"
+        ],
+        "third_party": [
+          "import requests",
+          "import logging",
+          "import re"
+        ],
+        "key_classes": [
+          "PriceQuote",
+          "MarketDataProviderBase"
+        ]
+      },
+      "psx_provider": {
+        "file": "portfolio/market_providers/psx_provider.py",
+        "stdlib_imports": [
+          "from .base import MarketDataProviderBase, PriceQuote",
+          "from datetime import datetime"
+        ],
+        "third_party": [
+          "import requests",
+          "import logging",
+          "import re"
+        ],
+        "key_classes": [
+          "PSXProvider"
+        ]
+      },
+      "mufap_provider": {
+        "file": "portfolio/market_providers/mufap_provider.py",
+        "key_classes": [
+          "MUFAPProvider"
+        ]
+      },
+      "gold_provider": {
+        "file": "portfolio/market_providers/gold_provider.py",
+        "key_classes": [
+          "GoldProvider"
+        ]
+      }
+    },
+    "views": {
+      "file": "portfolio/views.py",
+      "django_imports": [
+        "from django.contrib import messages",
+        "from django.contrib.auth.decorators import login_required",
+        "from django.contrib.auth import logout as auth_logout",
+        "from django.http import HttpResponse",
+        "from django.shortcuts import render, redirect, get_object_or_404",
+        "from django.views.decorators.http import require_POST"
+      ],
+      "stdlib_imports": [
+        "from datetime import datetime",
+        "from decimal import Decimal, InvalidOperation",
+        "import json",
+        "import shutil"
+      ],
+      "project_imports": [
+        "from .models import Portfolio, Asset, Stock, Bond, Fund, CashAccount, Gold, RealEstate, AssetValuation, Income, ScoreSetting, FinancialReport",
+        "from .forms import StockForm, BondForm, FundForm, CashAccountForm, GoldForm, RealEstateForm, AssetValuationForm, IncomeForm",
+        "from .bridge import PortfolioAnalyticsBridge"
+      ],
+      "key_functions": [
+        "dashboard_view",
+        "asset_list_view",
+        "portfolio_analysis_view",
+        "health_score_detail_view",
+        "alerts_list_view",
+        "reports_view",
+        "asset_create_view",
+        "asset_detail_view",
+        "settings_view",
+        "settings_export_view"
+      ]
+    },
+    "api": {
+      "portfolio_api": {
+        "file": "portfolio/api.py",
+        "django_imports": [
+          "from django.http import JsonResponse",
+          "from django.views.decorators.csrf import csrf_exempt",
+          "from django.contrib.auth.mixins import LoginRequiredMixin",
+          "from django.views import View"
+        ],
+        "stdlib_imports": [
+          "import json",
+          "from decimal import Decimal",
+          "from datetime import datetime"
+        ],
+        "project_imports": [
+          "from .bridge import PortfolioAnalyticsBridge"
+        ],
+        "key_classes": [
+          "PortfolioHealthAPIView"
+        ]
+      },
+      "api_market": {
+        "file": "portfolio/api_market.py",
+        "django_imports": [
+          "from django.http import JsonResponse",
+          "from django.contrib.auth.mixins import LoginRequiredMixin",
+          "from django.views import View",
+          "from django.views.decorators.csrf import csrf_exempt"
+        ],
+        "stdlib_imports": [
+          "import json",
+          "from datetime import datetime"
+        ],
+        "project_imports": [
+          "from .models import Portfolio, Asset",
+          "from .market_sync import PakistaniMarketDataFetcher"
+        ],
+        "key_classes": [
+          "MarketSyncAPIView"
+        ]
+      }
+    },
+    "wsgi_entry": {
+      "file": "api/index.py",
+      "stdlib_imports": [
+        "import os",
+        "import sys",
+        "import json",
+        "import logging"
+      ],
+      "django_imports": [
+        "from django.core.wsgi import get_wsgi_application"
+      ],
+      "key_variables": [
+        "PROJECT_ROOT",
+        "application"
+      ]
+    },
+    "settings_production": {
+      "file": "config/settings_production.py",
+      "stdlib_imports": [
+        "import os",
+        "from pathlib import Path",
+        "import dj_database_url",
+        "import sys",
+        "import warnings"
+      ],
+      "key_configurations": [
+        "DATABASES",
+        "STATICFILES_STORAGE",
+        "AUTHENTICATION_BACKENDS",
+        "SOCIALACCOUNT_PROVIDERS",
+        "SECURE_PROXY_SSL_HEADER",
+        "CSRF_TRUSTED_ORIGINS",
+        "SESSION_COOKIE_SECURE"
+      ]
+    }
+  },
+  "provider_chain": {
+    "definition_file": "portfolio/market_sync.py",
+    "lines": "54-64",
+    "mapping": {
+      "stock": ["psx"],
+      "fund": ["mufap"],
+      "gold": ["gold"],
+      "cash": ["forex"],
+      "bond": ["bonds"],
+      "real_estate": ["real_estate"]
+    }
+  },
+  "scoring_weights": {
+    "definition_file": "analytics/evaluator.py",
+    "lines": "12-37",
+    "weights": {
+      "profitability": 0.25,
+      "diversification": 0.20,
+      "liquidity": 0.15,
+      "risk": 0.15,
+      "growth": 0.15,
+      "income": 0.10
+    },
+    "sum_check": 1.00
+  },
+  "model_inheritance": {
+    "pattern": "Multi-table inheritance",
+    "base_model": "portfolio/models.py:41-100",
+    "child_models": [
+      {"model": "Stock", "file": "portfolio/models.py", "lines": "103-130"},
+      {"model": "Bond", "file": "portfolio/models.py", "lines": "133-160"},
+      {"model": "Fund", "file": "portfolio/models.py", "lines": "163-180"},
+      {"model": "CashAccount", "file": "portfolio/models.py", "lines": "183-205"},
+      {"model": "Gold", "file": "portfolio/models.py", "lines": "208-230"},
+      {"model": "RealEstate", "file": "portfolio/models.py", "lines": "233-267"}
+    ]
+  },
+  "urls": {
+    "file": "portfolio/urls.py",
+    "lines": "1-34",
+    "endpoints": [
+      {"path": "dashboard/", "view": "views.dashboard_view"},
+      {"path": "assets/", "view": "views.asset_list_view"},
+      {"path": "assets/add/<str:asset_type>/", "view": "views.asset_create_view"},
+      {"path": "analysis/", "view": "views.portfolio_analysis_view"},
+      {"path": "health-score/", "view": "views.health_score_detail_view"},
+      {"path": "alerts/", "view": "views.alerts_list_view"},
+      {"path": "reports/", "view": "views.reports_view"},
+      {"path": "api/health/", "view": "api.PortfolioHealthAPIView"},
+      {"path": "api/market/sync/", "view": "api_market.MarketSyncAPIView"}
+    ]
+  },
+  "cold_start_resilience": {
+    "entry_point": {
+      "file": "api/index.py",
+      "try_block": "27-34"
+    },
+    "settings_fallbacks": {
+      "file": "config/settings_production.py",
+      "secret_key_fallback": "14-21",
+      "database_fallback": "93-107"
+    }
+  },
+  "append_only_patterns": [
+    {"model": "AssetValuation", "file": "portfolio/models.py", "fields": ["valuation_date", "value", "source"]},
+    {"model": "MarketPriceSnapshot", "file": "portfolio/models.py"},
+    {"model": "DailyPortfolioValuation", "file": "portfolio/models.py"},
+    {"model": "SyncJobLog", "file": "portfolio/models.py"}
+  ]
+}

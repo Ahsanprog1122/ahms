@@ -1,7 +1,7 @@
 """Vercel API entry point for Django AHMS project.
 
-This is a minimal entry point that works with Vercel's Python serverless functions.
-Django is initialized lazily on first request to speed up cold starts.
+This is the main entry point for the Django application on Vercel.
+It handles errors gracefully and provides debugging information.
 """
 
 import os
@@ -23,43 +23,28 @@ if PROJECT_ROOT not in sys.path:
 # ALWAYS use production settings for Vercel deployment
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings_production')
 
-# Lazy-load Django application
-_django_application = None
+# Try to load Django application
+try:
+    from django.core.wsgi import get_wsgi_application
+    application = get_wsgi_application()
+    logger.info("Django WSGI application loaded successfully")
+except Exception as e:
+    import traceback
+    logger.error(f"Failed to load Django application: {e}")
+    logger.error(traceback.format_exc())
 
-def get_django_application():
-    """Lazily load Django application on first request."""
-    global _django_application
-    if _django_application is None:
-        try:
-            from django.core.wsgi import get_wsgi_application
-            _django_application = get_wsgi_application()
-            logger.info("Django WSGI application loaded successfully")
-        except Exception as e:
-            import traceback
-            logger.error(f"Failed to load Django application: {e}")
-            logger.error(traceback.format_exc())
-            _django_application = None
-            raise
-    return _django_application
-
-
-def application(environ, start_response):
-    """WSGI application that lazily initializes Django."""
-    try:
-        django_app = get_django_application()
-        return django_app(environ, start_response)
-    except Exception as e:
-        import traceback
+    # Create a fallback handler that reports the error
+    def application(environ, start_response):
+        """Fallback application when Django fails to load."""
         error_msg = str(e)
-        logger.error(f"Request failed: {error_msg}")
-        logger.error(traceback.format_exc())
+        logger.error(f"Django load error: {error_msg}")
 
         status = '500 Internal Server Error'
         response_body = json.dumps({
             'error': 'Django application failed to load',
             'details': error_msg,
             'debug': 'Check Vercel logs for traceback'
-        }).encode('utf-8')
+        }, indent=2).encode('utf-8')
 
         response_headers = [
             ('Content-Type', 'application/json'),
