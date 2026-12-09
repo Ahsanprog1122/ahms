@@ -1,4 +1,5 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
   "builds": [
     {
@@ -12,14 +13,6 @@
   ],
   "routes": [
     {
-      "src": "/static/(.*)",
-      "dest": "/static/$1"
-    },
-    {
-      "src": "/media/(.*)",
-      "dest": "/media/$1"
-    },
-    {
       "src": "/(.*)",
       "dest": "/api/index.py"
     }
@@ -27,12 +20,10 @@
   "functions": {
     "api/index.py": {
       "runtime": "python3.11",
-      "maxDuration": 10
+      "maxDuration": 30
     }
   },
   "env": {
-    "DJANGO_SETTINGS_MODULE": "config.settings"
-  },
-  "crons": [],
-  "regions": []
+    "DJANGO_SETTINGS_MODULE": "config.settings_production"
+  }
 }
